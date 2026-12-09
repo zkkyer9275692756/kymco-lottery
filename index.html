@@ -81,14 +81,14 @@
   #pop{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:28px;background:rgba(10,22,58,.6);
     -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);z-index:10}
   #pop.show{display:flex}
-  .multi{width:min(100%,440px);text-align:center}
+  .multi{width:min(100%,440px);text-align:center;max-height:92vh;overflow-y:auto;padding:6px 4px}
   .multi .mh{display:inline-block;max-width:100%;margin-bottom:12px;padding:6px 20px;transform:skewX(-10deg);background:var(--red);border:2px solid var(--silver);
     font-size:20px;font-weight:900;font-style:italic;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.35)}
   .multi .mh span{display:inline-block;transform:skewX(10deg)}
   .multi .mh small{font-size:14px;color:var(--gold);margin-left:8px}
   .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .cards.n1{grid-template-columns:1fr}
-  .cards.n3 .mini:last-child{grid-column:1/-1;width:calc(50% - 6px);justify-self:center}
+  .cards.odd .mini:last-child{grid-column:1/-1;width:calc(50% - 6px);justify-self:center}
   .mini{background:linear-gradient(180deg,#fff 0,#fff 70%,#F2F5FB);color:var(--royal);outline:3px solid var(--silver);outline-offset:-3px;
     box-shadow:0 14px 30px rgba(0,0,0,.45);padding:0 0 12px;overflow:hidden;opacity:0;animation:minipop .5s cubic-bezier(.2,1.5,.4,1) forwards}
   @keyframes minipop{from{opacity:0;transform:translateY(30px) scale(.6) rotate(-4deg)}to{opacity:1;transform:none}}
@@ -156,6 +156,11 @@
   .opt.sel small{color:#fff}
   .opt.done{opacity:.35;text-decoration:line-through;cursor:not-allowed}
   .opt.grand{grid-column:1/-1;border-color:var(--gold)!important}
+  .opt.bonus{grid-column:1/-1;border-color:#7CFFB2!important;background:#0E3A3A}
+  .bonusBox{margin:4px 0 12px;padding:10px;border:1px dashed #7CFFB2;background:rgba(14,58,58,.5)}
+  .bonusBox h4{font-size:14px;color:#7CFFB2;margin-bottom:8px}
+  .bonusBox .r input{min-width:0!important}
+  #btnBonus{background:#1E8E5A;color:#fff;flex:1}
   :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
   .confetti{position:fixed;top:-12px;width:8px;height:14px;z-index:11;pointer-events:none;animation:fall linear forwards}
@@ -189,6 +194,12 @@
   <div class="r" id="pinRow"><input id="pin" type="password" inputmode="numeric" placeholder="主持人密碼"></div>
   <div class="tip">① 點選這一輪的抽獎人（大家手機會同步顯示）　② 按轉盤正中間的紅色「開始抽獎」</div>
   <div class="grid" id="sel"></div>
+  <div class="bonusBox">
+    <h4>＋ 加碼獎（現場臨時加碼用）</h4>
+    <div class="r"><input id="bAmt" type="number" inputmode="numeric" min="1" placeholder="每名金額，例：2000"><input id="bQty" type="number" inputmode="numeric" min="1" max="64" placeholder="名額，例：5"></div>
+    <div class="r"><input id="bWho" type="text" placeholder="加碼人（可不填），例：總經理"></div>
+    <div class="r"><button id="btnBonus" type="button">建立加碼獎</button></div>
+  </div>
   <div class="r" style="display:none"><button id="btnDraw">開始抽獎</button></div>
   <div class="r" id="adminRow"><button class="ghost" id="btnUndo">撤銷上一輪</button><button class="danger" id="btnReset">全部歸零（彩排用）</button></div>
   <div id="msg"></div>
@@ -215,17 +226,17 @@ const SUPABASE_KEY = "sb_publishable_GKQl8BbFH-4BI4166l6iAQ_wh2U0Wth";
 const GRAND = "董事長";
 const SPIN_MS = 5000;          // 每位抽獎人轉一次 5 秒，所有獎項一次開出
 const ROUNDS = [
-  {sponsor:"協理", amounts:[5000,5000,5000]},
+  {sponsor:"協理", amounts:[3000,3000,3000]},
+  {sponsor:"葉董事長", amounts:[1500,1500,1500,1500]},
   {sponsor:"蘇經理", amounts:[1000,1000,1000,1000]},
   {sponsor:"曾經理", amounts:[1000,1000,1000,1000]},
   {sponsor:"林經理", amounts:[1000,1000,1000,1000]},
   {sponsor:"資訊部", amounts:[1000,1000,1000,1000]},
-  {sponsor:"葉董事長", amounts:[2000,2000,2000,2000]},
-  {sponsor:"協力會", amounts:[3000,3000,3000,3000]},
-  {sponsor:"菁英會", amounts:[3000,3000,3000,3000]},
+  {sponsor:"協力會", amounts:[1500,1500,1500,1500]},
+  {sponsor:"菁英會", amounts:[1500,1500,1500,1500]},
   {sponsor:"富敬 鄭明祥 董事長", amounts:[1000,1000,1000]},
   {sponsor:"華洋 余南賢 董事長", amounts:[1000,1000,1000]},
-  {sponsor:"中國端子 簡志翰 總經理", amounts:[1000,1000,1000]},
+  {sponsor:"中端 簡志翰 總經理", amounts:[1000,1000,1000]},
   {sponsor:"全興 鄭鴻文 總經理", amounts:[1000,1000,1000]},
   {sponsor:"亨通 夏智明 總經理", amounts:[1000,1000,1000]},
   {sponsor:"明鴻 張峰旗 董事長", amounts:[1000,1000,1000]},
@@ -236,6 +247,17 @@ const ROUNDS = [
   {sponsor:"久鐵 魏士傑 總經理", amounts:[1000,1000,1000]},
   {sponsor:GRAND, amounts:[0], grand:true},
 ];
+const BONUS = "加碼獎";
+const isBonus = s => typeof s === "string" && s.startsWith(BONUS);
+// 加碼獎：現場由主持人輸入金額與名額，動態加入（排在董事長大獎前面）
+function ensureRound(sponsor, amount, qty){
+  let r = ROUNDS.find(x=>x.sponsor===sponsor);
+  if(!r && isBonus(sponsor) && amount && qty){
+    r = {sponsor, amounts:Array(qty).fill(amount), bonus:true};
+    ROUNDS.splice(ROUNDS.findIndex(x=>x.grand), 0, r);
+  }
+  return r;
+}
 const QS = new URLSearchParams(location.search);
 const DEMO = QS.has("demo");            // 測試模式：只在自己手機上模擬，不寫入資料庫
 const IS_HOST = QS.has("host") && !DEMO;
@@ -245,7 +267,7 @@ let people = new Map(), draws = [], ready = false, animating = false, rotation =
 const seen = new Set(), queue = [];
 const $ = id => document.getElementById(id);
 const fmt = n => n ? "NT$ " + n.toLocaleString() : "董事長大獎";
-const prizeTitle = s => s===GRAND ? "董事長大獎" : `${s}獎`;
+const prizeTitle = s => s===GRAND ? "董事長大獎" : isBonus(s) ? s : `${s}獎`;
 
 /* ---------- 轉盤（G3：紅／皇家藍／白，銀色金屬外框） ---------- */
 const cv = $("wheel"), ctx = cv.getContext("2d");
@@ -310,7 +332,7 @@ function spin(items){
 function showBatch(items, keepMs){
   const first = items[0];
   $("popK").textContent = prizeTitle(first.sponsor);
-  const box = $("cards"); box.textContent = ""; box.className = "cards n" + Math.min(items.length,4);
+  const box = $("cards"); box.textContent = ""; box.className = "cards n" + Math.min(items.length,4) + (items.length>1 && items.length%2 ? " odd" : "");
   items.forEach((d,i)=>{
     const p = people.get(d.participant_id);
     const c = document.createElement("div"); c.className = "mini"; c.style.animationDelay = (i*0.18)+"s";
@@ -444,7 +466,7 @@ function confetti(n){
 }
 
 /* ---------- 名單 ---------- */
-function nextRound(){ const done = new Set(draws.map(d=>d.sponsor)); return ROUNDS.find(r=>!done.has(r.sponsor)); }
+function nextRound(){ const done = new Set(draws.map(d=>d.sponsor)); return ROUNDS.find(r=>!r.bonus && !done.has(r.sponsor)); }
 function renderList(){
   const groups = [];
   draws.slice().sort((a,b)=>b.id-a.id).forEach(d=>{
@@ -506,7 +528,10 @@ async function loadAll(animateNew){
   if(DEMO){ ready = true; renderList(); if(!animating) idle(); runQueue(); setStatus(true,"測試模式"); return; }
   const {data, error} = await sb.from("draws").select("*").order("id");
   if(error) throw error;
-  try{ const ls = await sb.from("live_state").select("sponsor").eq("id",1).maybeSingle(); if(ls.data) liveSponsor = ls.data.sponsor; }catch(e){}
+  const bcount = {}; data.forEach(d=>{ if(isBonus(d.sponsor)){ (bcount[d.sponsor] ||= {n:0, amt:d.amount}).n++; } });
+  Object.entries(bcount).forEach(([sp,v])=>ensureRound(sp, v.amt, v.n));
+  try{ const ls = await sb.from("live_state").select("sponsor,amount,qty").eq("id",1).maybeSingle();
+    if(ls.data){ liveSponsor = ls.data.sponsor; if(isBonus(liveSponsor)) ensureRound(liveSponsor, ls.data.amount, ls.data.qty); } }catch(e){}
   const ids = new Set(data.map(d=>d.id));
   if(draws.some(d=>!ids.has(d.id)) || queue.some(d=>!ids.has(d.id))){
     draws = draws.filter(d=>ids.has(d.id));
@@ -558,6 +583,7 @@ if(!DEMO) sb.channel("draws-live")
   })
   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"live_state"},payload=>{
     liveSponsor = payload.new && payload.new.sponsor;
+    if(isBonus(liveSponsor)) ensureRound(liveSponsor, payload.new.amount, payload.new.qty);
     if(!animating && !IS_HOST) idle();
   })
   .subscribe(st=>{
@@ -576,14 +602,15 @@ function selectRound(i){
   $("btnDraw").textContent = r ? `開始抽獎：${prizeTitle(r.sponsor)}` : "全部抽完了";
   if(!animating && r){ setNow(r); $("winLabel").textContent = prizeTitle(r.sponsor); $("winName").textContent = "開始抽獎"; $("win").classList.add("go"); }
   if(!r) $("win").classList.remove("go");
-  if(IS_HOST && r && r.sponsor !== liveSponsor) pushLive(r.sponsor);
+  if(IS_HOST && r && r.sponsor !== liveSponsor) pushLive(r);
 }
 let pushTimer = null;
-function pushLive(sponsor){
+function pushLive(r){
+  const sponsor = r.sponsor;
   clearTimeout(pushTimer);
   pushTimer = setTimeout(async ()=>{
     const pin = $("pin").value; if(!pin){ $("msg").textContent = "請先輸入主持人密碼，大家的手機才會同步顯示"; return; }
-    const {error} = await sb.rpc("set_round",{p_pin:pin, p_sponsor:sponsor});
+    const {error} = await sb.rpc("set_round",{p_pin:pin, p_sponsor:sponsor, p_amount: r.bonus ? r.amounts[0] : null, p_qty: r.bonus ? r.amounts.length : null});
     if(error){ $("msg").textContent = "❌ " + error.message; return; }
     liveSponsor = sponsor; $("msg").textContent = `已同步：大家手機顯示「${prizeTitle(sponsor)}」`;
   }, 250);
@@ -594,9 +621,9 @@ function renderSelect(){
   box.textContent = "";
   ROUNDS.forEach((r,i)=>{
     const b = document.createElement("button"); b.type = "button"; b.dataset.i = i;
-    b.className = "opt" + (r.grand ? " grand" : "") + (done.has(r.sponsor) ? " done" : "");
+    b.className = "opt" + (r.grand ? " grand" : "") + (r.bonus ? " bonus" : "") + (done.has(r.sponsor) ? " done" : "");
     b.textContent = prizeTitle(r.sponsor);
-    const sm = document.createElement("small"); sm.textContent = done.has(r.sponsor) ? "✔ 已抽" : (r.grand ? "最後壓軸・全員有機會" : `${fmt(r.amounts[0])} × ${r.amounts.length} 名`);
+    const sm = document.createElement("small"); sm.textContent = done.has(r.sponsor) ? "✔ 已抽" : (r.grand ? "最後壓軸・全員有機會" : `${fmt(r.amounts[0])} × ${r.amounts.length} 名` + (r.bonus ? "・全員有機會" : ""));
     b.appendChild(sm);
     b.disabled = done.has(r.sponsor);
     b.onclick = () => { selectRound(i); try{ window.scrollTo({top:0, behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); } };
@@ -605,15 +632,28 @@ function renderSelect(){
   if(selIdx < 0 || done.has(ROUNDS[selIdx]?.sponsor)){ const nx = nextRound(); selIdx = nx ? ROUNDS.indexOf(nx) : -1; }
   selectRound(selIdx);
 }
+$("btnBonus").onclick = () => {
+  const amt = parseInt($("bAmt").value,10), qty = parseInt($("bQty").value,10), who = $("bWho").value.trim();
+  if(!(amt>0)) return $("msg").textContent = "請輸入加碼獎每名金額";
+  if(!(qty>0 && qty<=64)) return $("msg").textContent = "請輸入加碼獎名額（1～64）";
+  let n = ROUNDS.filter(r=>r.bonus).length + 1, name;
+  do{ name = who ? `${BONUS}・${who}` + (n>1 && ROUNDS.some(r=>r.sponsor===`${BONUS}・${who}`) ? ` ${n}` : "") : `${BONUS} 第${n}波`; n++; }
+  while(ROUNDS.some(r=>r.sponsor===name));
+  const r = ensureRound(name, amt, qty);
+  $("bAmt").value = ""; $("bQty").value = ""; $("bWho").value = "";
+  $("msg").textContent = `已建立「${name}」：${fmt(amt)} × ${qty} 名，按轉盤中間開始抽獎`;
+  renderSelect(); selectRound(ROUNDS.indexOf(r));
+  try{ window.scrollTo({top:0, behavior:"smooth"}); }catch(e){}
+};
 if(IS_HOST){
   $("host").style.display = "block";
   try{ $("pin").value = sessionStorage.getItem("pin") || ""; }catch(e){}
-  $("pin").oninput = () => { try{ sessionStorage.setItem("pin",$("pin").value); }catch(e){} liveSponsor = null; if(ROUNDS[selIdx]) pushLive(ROUNDS[selIdx].sponsor); };
+  $("pin").oninput = () => { try{ sessionStorage.setItem("pin",$("pin").value); }catch(e){} liveSponsor = null; if(ROUNDS[selIdx]) pushLive(ROUNDS[selIdx]); };
   const msg = t => $("msg").textContent = t || "";
   $("btnDraw").onclick = async () => {
     const r = ROUNDS[selIdx]; if(!r) return msg("請先點選要抽的抽獎人");
     $("btnDraw").disabled = true; msg("");
-    const {error} = await sb.rpc("draw_batch",{p_pin:$("pin").value, p_sponsor:r.sponsor, p_amounts:r.amounts, p_grand:!!r.grand});
+    const {error} = await sb.rpc("draw_batch",{p_pin:$("pin").value, p_sponsor:r.sponsor, p_amounts:r.amounts, p_grand:!!(r.grand || r.bonus)});
     if(error){ msg("❌ " + error.message); $("btnDraw").disabled = false; return; }
     loadAll(true);
   };
@@ -637,11 +677,12 @@ if(DEMO){
   let fid = 900000;
   const fake = r => {
     const cnt = new Map([...people.keys()].map(id=>[id,0]));
-    draws.concat(queue).filter(d=>d.sponsor!==GRAND).forEach(d=>cnt.set(d.participant_id,(cnt.get(d.participant_id)||0)+1));
+    draws.concat(queue).filter(d=>d.sponsor!==GRAND && !isBonus(d.sponsor)).forEach(d=>cnt.set(d.participant_id,(cnt.get(d.participant_id)||0)+1));
+    const picked = [];
     return r.amounts.map((amt,i)=>{
       const min = Math.min(...cnt.values());
-      const pool = r.grand ? [...people.keys()] : [...cnt.entries()].filter(([,c])=>c===min).map(([id])=>id);
-      const pick = pool[Math.floor(Math.random()*pool.length)]; cnt.set(pick,(cnt.get(pick)||0)+1);
+      const pool = (r.grand || r.bonus) ? [...people.keys()].filter(id=>!picked.includes(id)) : [...cnt.entries()].filter(([,c])=>c===min).map(([id])=>id);
+      const pick = pool[Math.floor(Math.random()*pool.length)]; picked.push(pick); if(!r.bonus && !r.grand) cnt.set(pick,(cnt.get(pick)||0)+1);
       return {id:++fid, sponsor:r.sponsor, prize_name:r.sponsor, participant_id:pick, winner_name:people.get(pick).name, pool_ids:pool, amount:amt, seq:i+1};
     });
   };
