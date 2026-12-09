@@ -252,6 +252,7 @@ function spin(items){
     const ease = t => 1 - Math.pow(1-t, 3);
     let nextTick = 0;
     $("winLabel").textContent = "抽獎中…";
+    sfx.suspense(SPIN_MS);
     function frame(now){
       const t = Math.min(1,(now-t0)/SPIN_MS);
       const prev = Math.floor(rotation / (2*Math.PI/SLICES));
@@ -300,13 +301,59 @@ function tone(freq, t0, dur, type="sine", vol=.2){
   g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0+0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
   o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0+dur+0.02);
 }
+let NOISE = null;
+function noiseBuf(){ if(NOISE) return NOISE; const len = AC.sampleRate*2; NOISE = AC.createBuffer(1,len,AC.sampleRate);
+  const d = NOISE.getChannelData(0); for(let i=0;i<len;i++) d[i] = Math.random()*2-1; return NOISE; }
+// 一段濾波雜訊（鼓聲、拍手、鈸、人聲歡呼都用它）
+function noise(t0, dur, {type="bandpass", freq=1000, q=1, vol=.2, attack=.002, decay=null}={}){
+  if(!soundOn || !AC) return;
+  const src = AC.createBufferSource(); src.buffer = noiseBuf(); src.loop = true;
+  const f = AC.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+  const g = AC.createGain(); g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(vol,t0+attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0+(decay ?? dur));
+  src.connect(f).connect(g).connect(AC.destination); src.start(t0, Math.random()); src.stop(t0+dur+.05);
+}
 const sfx = {
-  tick(){ if(AC) tone(1400, AC.currentTime, .05, "square", .12); },                 // 轉盤喀噠聲
-  win(){ if(!AC) return; const t=AC.currentTime; [523,659,784,1047].forEach((f,i)=>tone(f,t+i*.09,.35,"triangle",.22)); tone(1047,t+.4,.6,"sine",.15); },
-  beep(){ if(AC) tone(880, AC.currentTime, .25, "square", .12); },                    // 倒數嗶聲
-  fanfare(){ if(!AC) return; const t=AC.currentTime;                                  // 董事長大獎號角
+  tick(){ if(AC) tone(1400, AC.currentTime, .05, "square", .08); },
+  // 緊張旋律：小鼓滾奏越來越快＋低音小調琶音逐步升高（配合轉盤時間）
+  suspense(ms){
+    if(!soundOn || !AC) return;
+    const t0 = AC.currentTime + .02, T = ms/1000;
+    let t = 0; while(t < T-.05){ const p = t/T; noise(t0+t, .08, {freq:2200, q:.8, vol:.05+.18*p, decay:.07}); t += .13 - .095*p; }   // 小鼓滾奏
+    const steps = [[110,131,165],[117,139,175],[123,147,185],[131,156,196],[139,165,208]];                                         // A→C# 逐步升高的小三和弦
+    let k = 0; t = 0;
+    while(t < T-.3){ const p = t/T, ch = steps[Math.min(steps.length-1, Math.floor(p*steps.length))];
+      const f = ch[k%3]; tone(f, t0+t, .22, "sawtooth", .07+.07*p); tone(f*2, t0+t, .18, "triangle", .05+.05*p);
+      k++; t += .24 - .14*p; }
+    noise(t0+T-.05, 1.6, {type:"highpass", freq:5000, q:.5, vol:.25, decay:1.5});                                               // 停下時的鈸
+    tone(55, t0+T-.05, .5, "sine", .35);                                                                                         // 大鼓
+  },
+  // 中獎：上升和弦＋群眾歡呼（掌聲、口哨、人聲）
+  win(big=false){
+    if(!soundOn || !AC) return;
+    const t = AC.currentTime, L = big ? 5 : 3;
+    [523,659,784,1047].forEach((f,i)=>tone(f,t+i*.09,.4,"triangle",.22)); tone(1047,t+.4,.8,"sine",.15);
+    noise(t+.1, L, {freq:900, q:.7, vol:.10, attack:.4, decay:L});                              // 人群歡呼的轟聲
+    noise(t+.1, L, {freq:1800, q:1.2, vol:.05, attack:.3, decay:L*.9});
+    for(let i=0;i<(big?600:320);i++){ const ct = t+.15+Math.random()*(L-.4)*Math.pow(Math.random(),.6);  // 掌聲：數百個短促拍手
+      noise(ct, .05, {freq:1200+Math.random()*1500, q:1.5, vol:.04+Math.random()*.07, decay:.03+Math.random()*.03}); }
+    [[.5,1700,2600],[1.1,2000,2900]].concat(big?[[2,1800,2800],[2.6,2100,3100]]:[]).forEach(([d,f1,f2])=>{   // 口哨
+      if(!AC) return; const o = AC.createOscillator(), g = AC.createGain(); o.type="sine";
+      o.frequency.setValueAtTime(f1,t+d); o.frequency.exponentialRampToValueAtTime(f2,t+d+.35);
+      g.gain.setValueAtTime(.0001,t+d); g.gain.exponentialRampToValueAtTime(.06,t+d+.05); g.gain.exponentialRampToValueAtTime(.0001,t+d+.45);
+      o.connect(g).connect(AC.destination); o.start(t+d); o.stop(t+d+.5); });
+    for(let i=0;i<(big?10:5);i++){ const d=.2+Math.random()*1.2, f=300+Math.random()*250;            // 「喔～」人聲
+      if(!AC) break; const o=AC.createOscillator(), fl=AC.createBiquadFilter(), g=AC.createGain(); o.type="sawtooth";
+      o.frequency.setValueAtTime(f,t+d); o.frequency.linearRampToValueAtTime(f*1.35,t+d+.5);
+      fl.type="bandpass"; fl.frequency.value=800; fl.Q.value=2;
+      g.gain.setValueAtTime(.0001,t+d); g.gain.exponentialRampToValueAtTime(.025,t+d+.1); g.gain.exponentialRampToValueAtTime(.0001,t+d+.9);
+      o.connect(fl).connect(g).connect(AC.destination); o.start(t+d); o.stop(t+d+1); }
+  },
+  beep(){ if(AC) { tone(880, AC.currentTime, .25, "square", .12); noise(AC.currentTime, .3, {freq:150, q:.7, vol:.3, decay:.25}); } },
+  fanfare(){ if(!AC) return; const t=AC.currentTime;
     [[523,0],[523,.15],[523,.3],[659,.45],[784,.75],[659,1.0],[784,1.15],[1047,1.4]].forEach(([f,d])=>{tone(f,t+d,.5,"sawtooth",.12); tone(f/2,t+d,.5,"triangle",.12);});
-    [523,659,784,1047].forEach(f=>tone(f,t+1.4,1.6,"triangle",.14)); }
+    [523,659,784,1047].forEach(f=>tone(f,t+1.4,1.6,"triangle",.14));
+    setTimeout(()=>sfx.win(true), 1300); }
 };
 // iPhone 靜音鍵開著時，Web Audio 預設會被靜音：
 // 1) iOS 17+ 用 audioSession 改成「播放」模式；2) 舊版用一段無聲的 <audio> 循環播放，把聲音切到媒體音量
@@ -324,8 +371,8 @@ function unlockIOS(){
 $("snd").onclick = () => {
   audio(); unlockIOS(); soundOn = !soundOn;
   $("snd").classList.toggle("off", !soundOn);
-  $("snd").textContent = soundOn ? "🔊 音效開" : "🔇 點我開聲音";
-  if(soundOn) setTimeout(()=>sfx.win(), 60);
+  $("snd").textContent = soundOn ? "🔊 音效開（沒聲音請關閉靜音模式）" : "🔇 點我開聲音";
+  if(soundOn) setTimeout(()=>tone(1047, AC.currentTime, .3, "triangle", .2), 60);
 };
 
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
