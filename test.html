@@ -44,6 +44,8 @@
     background:linear-gradient(180deg,#FFFFFF 0%,#FFFFFF 35%,#C3CAD6 60%,#8D96A8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
     filter:drop-shadow(0 2px 0 rgba(0,0,0,.45)) drop-shadow(0 0 10px rgba(180,200,255,.35))}
   .now span{display:block;transform:skewX(10deg);font-size:16px;color:var(--gold);font-weight:700;margin-top:2px}
+  .now span.who{color:#fff;font-size:15px;font-weight:500;margin-top:0}
+  .now span.who:empty{display:none}
   .now.flash{animation:flash .9s ease}
   @keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,255,255,.9),0 6px 18px rgba(0,0,0,.35)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0),0 6px 18px rgba(0,0,0,.35)}}
 
@@ -86,6 +88,7 @@
     font-size:20px;font-weight:900;font-style:italic;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.35)}
   .multi .mh span{display:inline-block;transform:skewX(10deg)}
   .multi .mh small{font-size:14px;color:var(--gold);margin-left:8px}
+  .multi .mwho{margin:-4px 0 12px;font-size:15px;font-weight:700;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6)}
   .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .cards.n1{grid-template-columns:1fr}
   .cards.odd .mini:last-child{grid-column:1/-1;width:calc(50% - 6px);justify-self:center}
@@ -124,7 +127,8 @@
   #grand:before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.07) 0 8deg,transparent 8deg 20deg);animation:rays 12s linear infinite}
   @keyframes rays{to{transform:rotate(360deg)}}
   #grand > *{position:relative}
-  #grand .gt{font-size:22px;font-weight:900;font-style:italic;letter-spacing:.2em;color:var(--gold)}
+  #grand .gt{font-size:26px;font-weight:900;font-style:italic;letter-spacing:.2em;color:var(--gold)}
+  #grand .gamt{font-size:20px;font-weight:900;font-style:italic;color:#fff;margin-top:4px}
   #grand .cd{font-size:min(55vw,300px);font-weight:900;font-style:italic;line-height:1;margin:10px 0;
     background:linear-gradient(180deg,#fff 0%,#fff 40%,#C3CAD6 65%,#8D96A8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
     filter:drop-shadow(0 6px 0 rgba(0,0,0,.35)) drop-shadow(0 0 30px rgba(180,200,255,.6))}
@@ -152,6 +156,9 @@
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
   .opt{padding:8px 10px;text-align:left;background:#0E2050;border:1px solid #6E7A99!important;color:#fff;font-size:13px!important;font-weight:400!important;line-height:1.35;cursor:pointer}
   .opt small{display:block;color:var(--gold);font-size:12px}
+  .opt .pz{display:block;font-size:12px;font-weight:700;color:#C9D3E6}
+  .opt .wh{display:block;font-size:14px;font-weight:700;color:#fff}
+  .opt.sel .pz{color:#FFE9A8}
   .opt.sel{background:var(--red);border-color:#fff!important;box-shadow:0 0 0 2px #fff}
   .opt.sel small{color:#fff}
   .opt.done{opacity:.35;text-decoration:line-through;cursor:not-allowed}
@@ -163,9 +170,18 @@
   #btnBonus{background:#1E8E5A;color:#fff;flex:1}
   :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
-  .confetti{position:fixed;top:-12px;width:8px;height:14px;z-index:11;pointer-events:none;animation:fall linear forwards}
+  .confetti{position:fixed;top:-12px;width:8px;height:14px;z-index:25;pointer-events:none;animation:fall linear forwards}
   @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(720deg)}}
-  @media (prefers-reduced-motion:reduce){.confetti{display:none}.card{animation:none}}
+  /* 金幣掉落 */
+  .coin{position:fixed;top:-50px;z-index:26;pointer-events:none;width:var(--s);height:var(--s);border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#FFF6C2 0 12%,#FFD84D 30%,#E9A900 62%,#B27800 100%);
+    box-shadow:inset 0 0 0 2px #FFE9A0,inset 0 0 0 4px #C98F00,0 3px 6px rgba(0,0,0,.35);
+    color:#9A6400;font:900 calc(var(--s)*.55)/var(--s) Arial,sans-serif;text-align:center;
+    animation:coinfall var(--t) cubic-bezier(.35,.1,.65,1) forwards}
+  .coin span{display:block;animation:flip .6s linear infinite}
+  @keyframes coinfall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),115vh) rotate(var(--r))}}
+  @keyframes flip{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.15)}}
+  @media (prefers-reduced-motion:reduce){.confetti,.coin{display:none}.card{animation:none}}
 </style>
 </head>
 <body>
@@ -177,7 +193,7 @@
   <img src="data:image/png;base64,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" alt="KYMCO">
 </header>
 
-<div class="now" id="now"><b id="nowSp">等待開獎</b><span id="nowAm">主持人準備中</span></div>
+<div class="now" id="now"><b id="nowSp">等待開獎</b><span class="who" id="nowWho"></span><span id="nowAm">主持人準備中</span></div>
 
 <div class="wheel-wrap">
   <canvas id="wheel" width="720" height="720" aria-hidden="true"></canvas>
@@ -187,7 +203,7 @@
 <div id="demo" style="display:none;margin:18px 22px 0;padding:12px;border:1px dashed #FFD400;background:rgba(10,26,70,.75)">
   <div style="font-size:13px;color:#FFD400;margin-bottom:8px">測試模式：只在這支手機上模擬，不會寫入正式資料</div>
   <div style="display:flex;gap:8px"><button id="demoNext" style="flex:1;padding:10px;border:0;background:#E80013;color:#fff;font-size:17px;font-weight:900;font-style:italic">模擬下一輪</button>
-  <button id="demoGrand" style="padding:10px;border:1px solid #FFD400;background:transparent;color:#FFD400;font-weight:700">直接看董事長大獎</button></div>
+  <button id="demoGrand" style="padding:10px;border:1px solid #FFD400;background:transparent;color:#FFD400;font-weight:700">直接看董事長獎</button></div>
 </div>
 <div id="host">
   <h3>主持人控制台</h3>
@@ -213,10 +229,10 @@
 
 <button id="snd" class="off" type="button">🔇 點我開聲音</button>
 
-<div id="pop"><div class="multi"><div class="mh"><span id="popK"></span></div><div class="cards" id="cards"></div></div></div>
+<div id="pop"><div class="multi"><div class="mh"><span id="popK"></span></div><div class="mwho" id="popWho"></div><div class="cards" id="cards"></div></div></div>
 
 <div id="grand" aria-live="polite"><div class="gbar t"></div>
-  <div class="gt">董事長大獎</div><div class="cd" id="gcd">3</div>
+  <div class="gt">董事長獎</div><div class="gamt" id="gamt">NT$ 5,000</div><div class="cd" id="gcd">3</div>
   <div class="gname" id="gname"></div><div class="gdept" id="gdept"></div>
 <div class="gbar b"></div></div>
 
@@ -225,27 +241,28 @@ const SUPABASE_URL = "https://afdgpwlhfxzittkflyqq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_GKQl8BbFH-4BI4166l6iAQ_wh2U0Wth";
 const GRAND = "董事長";
 const SPIN_MS = 5000;          // 每位抽獎人轉一次 5 秒，所有獎項一次開出
+// prize = 獎項名稱、sponsor = 抽獎人（依「最新獎項.jpg」）；董事長獎最後壓軸
 const ROUNDS = [
-  {sponsor:"協理", amounts:[3000,3000,3000]},
-  {sponsor:"葉董事長", amounts:[1500,1500,1500,1500]},
-  {sponsor:"蘇經理", amounts:[1000,1000,1000,1000]},
-  {sponsor:"曾經理", amounts:[1000,1000,1000,1000]},
-  {sponsor:"林經理", amounts:[1000,1000,1000,1000]},
-  {sponsor:"資訊部", amounts:[1000,1000,1000,1000]},
-  {sponsor:"協力會", amounts:[1500,1500,1500,1500]},
-  {sponsor:"菁英會", amounts:[1500,1500,1500,1500]},
-  {sponsor:"富敬 鄭明祥 董事長", amounts:[1000,1000,1000]},
-  {sponsor:"華洋 余南賢 董事長", amounts:[1000,1000,1000]},
-  {sponsor:"中端 簡志翰 總經理", amounts:[1000,1000,1000]},
-  {sponsor:"全興 鄭鴻文 總經理", amounts:[1000,1000,1000]},
-  {sponsor:"亨通 夏智明 總經理", amounts:[1000,1000,1000]},
-  {sponsor:"明鴻 張峰旗 董事長", amounts:[1000,1000,1000]},
-  {sponsor:"俐準 林泰良 董事長", amounts:[1000,1000,1000]},
-  {sponsor:"興炳 黃義傑 總經理", amounts:[1000,1000,1000]},
-  {sponsor:"東培 陳奕偉 執行副總", amounts:[1000,1000,1000]},
-  {sponsor:"大復 楊博淵 總經理", amounts:[1000,1000,1000]},
-  {sponsor:"久鐵 魏士傑 總經理", amounts:[1000,1000,1000]},
-  {sponsor:GRAND, amounts:[0], grand:true},
+  {prize:"頭獎", sponsor:"協理", amounts:[3000,3000,3000]},
+  {prize:"貳獎", sponsor:"葉董事長", amounts:[1500,1500,1500,1500]},
+  {prize:"參獎", sponsor:"蘇經理", amounts:[1000,1000,1000,1000]},
+  {prize:"參獎", sponsor:"曾經理", amounts:[1000,1000,1000,1000]},
+  {prize:"參獎", sponsor:"林經理", amounts:[1000,1000,1000,1000]},
+  {prize:"參獎", sponsor:"陳依柔", amounts:[1000,1000,1000,1000]},
+  {prize:"協力會特別獎", sponsor:"協力會會長", amounts:[1500,1500,1500,1500]},
+  {prize:"精英會特別獎", sponsor:"精英會會長", amounts:[1500,1500,1500,1500]},
+  {prize:"廠商贊助獎", sponsor:"富敬 鄭明祥 董事長", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"華洋 余南賢 董事長", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"中端 簡志翰 總經理", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"全興 鄭鴻文 總經理", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"亨通 夏智明 總經理", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"明鴻 張峰旗 董事長", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"俐準 林泰良 董事長", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"興炳 黃義傑 總經理", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"東培 陳奕偉 執行副總", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"大復 楊博淵 總經理", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"久鐵 魏士傑 總經理", amounts:[1000,1000,1000]},
+  {prize:"董事長獎", sponsor:GRAND, amounts:[5000], grand:true},
 ];
 const BONUS = "加碼獎";
 const isBonus = s => typeof s === "string" && s.startsWith(BONUS);
@@ -253,7 +270,7 @@ const isBonus = s => typeof s === "string" && s.startsWith(BONUS);
 function ensureRound(sponsor, amount, qty){
   let r = ROUNDS.find(x=>x.sponsor===sponsor);
   if(!r && isBonus(sponsor) && amount && qty){
-    r = {sponsor, amounts:Array(qty).fill(amount), bonus:true};
+    r = {prize:BONUS, sponsor, amounts:Array(qty).fill(amount), bonus:true};
     ROUNDS.splice(ROUNDS.findIndex(x=>x.grand), 0, r);
   }
   return r;
@@ -267,7 +284,10 @@ let people = new Map(), draws = [], ready = false, animating = false, rotation =
 const seen = new Set(), queue = [];
 const $ = id => document.getElementById(id);
 const fmt = n => n ? "NT$ " + n.toLocaleString() : "董事長大獎";
-const prizeTitle = s => s===GRAND ? "董事長大獎" : isBonus(s) ? s : `${s}獎`;
+const roundOf = s => ROUNDS.find(r=>r.sponsor===s);
+const prizeTitle = s => (roundOf(s) || {}).prize || (isBonus(s) ? BONUS : s);                      // 獎項名稱
+const whoOf = s => isBonus(s) ? (s.replace(/^加碼獎[・ ]?/,"") || "現場加碼") : s;                    // 抽獎人
+const fullTitle = s => `${prizeTitle(s)}｜${whoOf(s)}`;
 
 /* ---------- 轉盤（G3：紅／皇家藍／白，銀色金屬外框） ---------- */
 const cv = $("wheel"), ctx = cv.getContext("2d");
@@ -331,7 +351,7 @@ function spin(items){
 /* ---------- 中獎卡（G4） ---------- */
 function showBatch(items, keepMs){
   const first = items[0];
-  $("popK").textContent = prizeTitle(first.sponsor);
+  $("popK").textContent = prizeTitle(first.sponsor); $("popWho").textContent = `抽獎人：${whoOf(first.sponsor)}`;
   const box = $("cards"); box.textContent = ""; box.className = "cards n" + Math.min(items.length,4) + (items.length>1 && items.length%2 ? " odd" : "");
   items.forEach((d,i)=>{
     const p = people.get(d.participant_id);
@@ -344,7 +364,7 @@ function showBatch(items, keepMs){
     c.append(fl,no,nm,dp,am); box.appendChild(c);
   });
   $("pop").classList.add("show");
-  confetti(60); sfx.win();
+  confetti(60); coins(28); sfx.win();
   return new Promise(r=>setTimeout(()=>{ $("pop").classList.remove("show"); r(); }, keepMs));
 }
 /* ---------- 音效（Web Audio 合成，不需額外檔案） ---------- */
@@ -408,6 +428,9 @@ const sfx = {
       g.gain.setValueAtTime(.0001,t+d); g.gain.exponentialRampToValueAtTime(.07,t+d+.1); g.gain.exponentialRampToValueAtTime(.0001,t+d+.9);
       o.connect(fl).connect(g).connect(master()); o.start(t+d); o.stop(t+d+1); }
   },
+  coins(n=20){ if(!soundOn || !AC) return; const t = AC.currentTime;                    // 金幣叮噹聲
+    for(let i=0;i<n;i++){ const d = .1 + Math.random()*2, f = 2200 + Math.random()*1800;
+      tone(f, t+d, .18, "sine", .07); tone(f*1.5, t+d, .12, "sine", .04); } },
   beep(){ if(AC) { tone(880, AC.currentTime, .25, "square", .12); noise(AC.currentTime, .3, {freq:150, q:.7, vol:.3, decay:.25}); } },
   fanfare(){ if(!AC) return; const t=AC.currentTime;
     [[523,0],[523,.15],[523,.3],[659,.45],[784,.75],[659,1.0],[784,1.15],[1047,1.4]].forEach(([f,d])=>{tone(f,t+d,.5,"sawtooth",.12); tone(f/2,t+d,.5,"triangle",.12);});
@@ -437,7 +460,7 @@ $("snd").onclick = () => {
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 // 董事長大獎：全螢幕倒數 3、2、1 → 轉盤 5 秒 → 全螢幕公布
 async function grandShow(d){
-  const g = $("grand"), cd = $("gcd");
+  const g = $("grand"), cd = $("gcd"); $("gamt").textContent = fmt(d.amount);
   $("gname").style.display = "none"; $("gdept").style.display = "none"; cd.style.display = "block";
   g.classList.add("show");
   for(const n of [3,2,1]){ sfx.beep(); cd.textContent = n; cd.classList.remove("tick"); void cd.offsetWidth; cd.classList.add("tick"); await sleep(1000); }
@@ -447,13 +470,25 @@ async function grandShow(d){
   cd.style.display = "none";
   $("gname").textContent = p ? p.name : d.winner_name; $("gdept").textContent = p ? p.dept : "";
   $("gname").style.display = "block"; $("gdept").style.display = "block";
-  g.classList.add("show"); confetti(160); sfx.fanfare();
-  await sleep(1500); confetti(120);
+  g.classList.add("show"); confetti(160); coins(50); sfx.fanfare();
+  await sleep(1500); confetti(120); coins(40);
   await new Promise(r=>{ const t=setTimeout(done,9000); function done(){ clearTimeout(t); g.removeEventListener("click",done); r(); } g.addEventListener("click",done); });
   g.classList.remove("show");
 }
 $("grand").onclick = null;
 $("pop").onclick = () => $("pop").classList.remove("show");
+function coins(n){
+  for(let i=0;i<n;i++){
+    const c = document.createElement("div"); c.className = "coin";
+    const sz = 22 + Math.random()*18;
+    c.style.setProperty("--s", sz+"px"); c.style.left = (Math.random()*100)+"vw";
+    c.style.setProperty("--dx", (Math.random()*80-40)+"px"); c.style.setProperty("--r", (Math.random()*540-270)+"deg");
+    c.style.setProperty("--t", (1.6+Math.random()*1.6)+"s"); c.style.animationDelay = (Math.random()*1.2)+"s";
+    const sp = document.createElement("span"); sp.textContent = "$"; sp.style.animationDuration = (.4+Math.random()*.5)+"s";
+    c.appendChild(sp); document.body.appendChild(c); setTimeout(()=>c.remove(), 4800);
+  }
+  sfx.coins(Math.min(n,30));
+}
 function confetti(n){
   const cols = ["#E80013","#ffffff","#C9CED8","#2A4FA0","#FFD400"];
   for(let i=0;i<n;i++){
@@ -479,8 +514,8 @@ function renderList(){
   groups.forEach(g=>{
     const box = document.createElement("div"); box.className = "round" + (g.sponsor===GRAND ? " grand" : "");
     const h = document.createElement("div"); h.className = "h";
-    const b = document.createElement("b"); b.textContent = prizeTitle(g.sponsor);
-    const s = document.createElement("span"); s.textContent = g.sponsor===GRAND ? "" : `${fmt(g.items[0].amount)} × ${g.items.length}`;
+    const b = document.createElement("b"); b.textContent = fullTitle(g.sponsor);
+    const s = document.createElement("span"); s.textContent = `${fmt(g.items[0].amount)} × ${g.items.length}`;
     h.append(b, s); box.appendChild(h);
     g.items.forEach(d=>{
       const p = people.get(d.participant_id);
@@ -498,10 +533,11 @@ let lastNow = "";
 function setNow(round, d){
   if(!round){
     $("nowSp").textContent = draws.length ? "全部開獎完畢" : "等待開獎";
-    $("nowAm").textContent = draws.length ? "恭喜所有得獎同仁！" : "主持人準備中";
+    $("nowAm").textContent = draws.length ? "恭喜所有得獎同仁！" : "主持人準備中"; $("nowWho").textContent = "";
   } else {
     $("nowSp").textContent = prizeTitle(round.sponsor);
-    $("nowAm").textContent = round.grand ? "全體同仁都有機會！" : `${fmt(round.amounts[0])} × ${round.amounts.length} 名`;
+    $("nowWho").textContent = `抽獎人：${whoOf(round.sponsor)}`;
+    $("nowAm").textContent = `${fmt(round.amounts[0])} × ${round.amounts.length} 名` + (round.grand || round.bonus ? "・全員有機會" : "");
   }
   const key = $("nowSp").textContent;
   if(key !== lastNow){ lastNow = key; const el = $("now"); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
@@ -514,7 +550,7 @@ function idle(){
   const live = ROUNDS.find(r=>r.sponsor===liveSponsor && !done.has(r.sponsor));
   const nx = live || nextRound();
   $("winLabel").textContent = nx ? (live ? "準備抽" : "下一輪") : "完畢";
-  $("winName").textContent = nx ? (nx.grand ? "大獎" : nx.sponsor.split(" ")[0]) : "🎉";
+  $("winName").textContent = nx ? prizeTitle(nx.sponsor).replace("特別獎","").replace("贊助獎","") : "🎉";
   drawWheel(); setNow(nx);
 }
 
@@ -599,8 +635,8 @@ let selIdx = -1;
 function selectRound(i){
   selIdx = i; const r = ROUNDS[i];
   document.querySelectorAll(".opt").forEach(b=>b.classList.toggle("sel", +b.dataset.i===i));
-  $("btnDraw").textContent = r ? `開始抽獎：${prizeTitle(r.sponsor)}` : "全部抽完了";
-  if(!animating && r){ setNow(r); $("winLabel").textContent = prizeTitle(r.sponsor); $("winName").textContent = "開始抽獎"; $("win").classList.add("go"); }
+  $("btnDraw").textContent = r ? `開始抽獎：${fullTitle(r.sponsor)}` : "全部抽完了";
+  if(!animating && r){ setNow(r); $("winLabel").textContent = `${prizeTitle(r.sponsor)}・${whoOf(r.sponsor).split(" ")[0]}`; $("winName").textContent = "開始抽獎"; $("win").classList.add("go"); }
   if(!r) $("win").classList.remove("go");
   if(IS_HOST && r && r.sponsor !== liveSponsor) pushLive(r);
 }
@@ -612,7 +648,7 @@ function pushLive(r){
     const pin = $("pin").value; if(!pin){ $("msg").textContent = "請先輸入主持人密碼，大家的手機才會同步顯示"; return; }
     const {error} = await sb.rpc("set_round",{p_pin:pin, p_sponsor:sponsor, p_amount: r.bonus ? r.amounts[0] : null, p_qty: r.bonus ? r.amounts.length : null});
     if(error){ $("msg").textContent = "❌ " + error.message; return; }
-    liveSponsor = sponsor; $("msg").textContent = `已同步：大家手機顯示「${prizeTitle(sponsor)}」`;
+    liveSponsor = sponsor; $("msg").textContent = `已同步：大家手機顯示「${fullTitle(sponsor)}」`;
   }, 250);
 }
 $("win").onclick = () => { if((IS_HOST || DEMO) && !animating && $("win").classList.contains("go")) $("btnDraw").click(); };
@@ -622,9 +658,10 @@ function renderSelect(){
   ROUNDS.forEach((r,i)=>{
     const b = document.createElement("button"); b.type = "button"; b.dataset.i = i;
     b.className = "opt" + (r.grand ? " grand" : "") + (r.bonus ? " bonus" : "") + (done.has(r.sponsor) ? " done" : "");
-    b.textContent = prizeTitle(r.sponsor);
-    const sm = document.createElement("small"); sm.textContent = done.has(r.sponsor) ? "✔ 已抽" : (r.grand ? "最後壓軸・全員有機會" : `${fmt(r.amounts[0])} × ${r.amounts.length} 名` + (r.bonus ? "・全員有機會" : ""));
-    b.appendChild(sm);
+    const pz = document.createElement("b"); pz.className = "pz"; pz.textContent = prizeTitle(r.sponsor);
+    const wh = document.createElement("span"); wh.className = "wh"; wh.textContent = whoOf(r.sponsor);
+    const sm = document.createElement("small"); sm.textContent = done.has(r.sponsor) ? "✔ 已抽" : `${fmt(r.amounts[0])} × ${r.amounts.length} 名` + (r.grand ? "・最後壓軸" : r.bonus ? "・全員有機會" : "");
+    b.append(pz, wh, sm);
     b.disabled = done.has(r.sponsor);
     b.onclick = () => { selectRound(i); try{ window.scrollTo({top:0, behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); } };
     box.appendChild(b);
