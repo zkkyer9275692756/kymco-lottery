@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>2026光陽管理中心尾牙抽獎</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{--red:#c8102e;--gold:#f5c542;--bg:#1a0a0a;--card:#2a1212;--text:#fff5e6;--muted:#d9b8a0}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:radial-gradient(circle at 50% 0,#5a0f14,var(--bg) 70%);color:var(--text);min-height:100vh;padding:16px 12px 40px}
+  header{text-align:center;margin-bottom:10px}
+  h1{font-size:clamp(20px,5.5vw,34px);color:var(--gold);letter-spacing:2px;text-shadow:0 2px 8px #000}
+  #status{font-size:13px;color:var(--muted);margin-top:4px}
+  #status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#888;margin-right:4px;vertical-align:middle}
+  #status .dot.on{background:#3ddc84}
+  #now{text-align:center;margin:10px 0 6px;min-height:52px}
+  #now .sp{font-size:clamp(18px,5vw,26px);font-weight:700;color:var(--gold)}
+  #now .am{font-size:15px;color:var(--muted);margin-top:2px}
+  .wheel-wrap{position:relative;width:min(92vw,460px);aspect-ratio:1;margin:0 auto}
+  canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 18px rgba(0,0,0,.6))}
+  .pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:32px solid var(--gold);filter:drop-shadow(0 2px 3px #000);z-index:2}
+  .hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:22%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff3c4,var(--gold));border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--red);font-size:clamp(14px,4vw,22px)}
+  #pop{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:10;padding:20px}
+  #pop.show{display:flex}
+  #pop .box{background:linear-gradient(160deg,var(--red),#7a0a18);border:3px solid var(--gold);border-radius:18px;padding:24px 20px;text-align:center;max-width:420px;width:100%;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  #pop .t{font-size:18px;color:var(--gold)}
+  #pop .d{font-size:16px;margin-top:10px;color:var(--muted)}
+  #pop .n{font-size:clamp(36px,11vw,56px);font-weight:900;margin:2px 0 8px;letter-spacing:4px}
+  #pop .a{font-size:20px;color:var(--gold);font-weight:700}
+  section{max-width:640px;margin:18px auto 0}
+  h2{font-size:17px;color:var(--gold);margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline}
+  h2 small{font-size:13px;color:var(--muted);font-weight:400}
+  .round{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;border:1px solid #4a2020}
+  .round .h{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px}
+  .round .h span:last-child{color:var(--gold);font-weight:400;font-size:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{background:#3a1818;border-radius:999px;padding:4px 10px;font-size:14px}
+  .chip b{color:var(--muted);font-weight:400;font-size:12px;margin-right:4px}
+  .round.grand{border-color:var(--gold);background:linear-gradient(160deg,#4a1a0a,var(--card))}
+  #host{display:none;background:#111;border:2px dashed var(--gold);border-radius:12px;padding:12px;max-width:640px;margin:16px auto 0}
+  #host h3{color:var(--gold);font-size:15px;margin-bottom:8px}
+  #host .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  #host input,#host select{flex:1;min-width:140px;padding:10px;border-radius:8px;border:1px solid #555;background:#222;color:#fff;font-size:15px}
+  #host button{padding:10px 14px;border-radius:8px;border:0;font-size:15px;font-weight:700;cursor:pointer}
+  #btnDraw{background:var(--gold);color:#5a0000;flex:1;font-size:18px!important}
+  #btnDraw:disabled{opacity:.4}
+  .ghost{background:#333;color:#ddd}
+  .danger{background:#5a1010;color:#fbb}
+  #msg{font-size:13px;color:#ffb3b3;min-height:18px}
+  .confetti{position:fixed;top:-10px;width:8px;height:14px;z-index:11;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>2026光陽管理中心尾牙抽獎</h1>
+  <div id="status"><span class="dot" id="dot"></span><span id="statusText">連線中…</span></div>
+</header>
+
+<div id="now"><div class="sp" id="nowSp">等待主持人開始抽獎</div><div class="am" id="nowAm"></div></div>
+
+<div class="wheel-wrap">
+  <div class="pointer"></div>
+  <canvas id="wheel" width="920" height="920"></canvas>
+  <div class="hub">抽獎</div>
+</div>
+
+<div id="host">
+  <h3>🎤 主持人控制台</h3>
+  <div class="row"><input id="pin" type="password" inputmode="numeric" placeholder="主持人密碼"></div>
+  <div class="row"><select id="sel"></select></div>
+  <div class="row"><button id="btnDraw">開始抽獎</button></div>
+  <div class="row"><button class="ghost" id="btnUndo">撤銷上一輪</button><button class="danger" id="btnReset">全部歸零（彩排用）</button></div>
+  <div id="msg"></div>
+</div>
+
+<section>
+  <h2>中獎名單 <small id="progress"></small></h2>
+  <div id="list"></div>
+</section>
+
+<div id="pop"><div class="box"><div class="t" id="popT"></div><div class="d" id="popD"></div><div class="n" id="popN"></div><div class="a" id="popA"></div></div></div>
+
+<script>
+const SUPABASE_URL = "https://afdgpwlhfxzittkflyqq.supabase.co";
+const SUPABASE_KEY = "sb_publishable_GKQl8BbFH-4BI4166l6iAQ_wh2U0Wth";
+const GRAND = "董事長";
+// 抽獎順序（依獎項表），每一輪 = 一位抽獎人；董事長大獎最後抽
+const ROUNDS = [
+  {sponsor:"協理", amounts:[3000,3000,3000,3000]},
+  {sponsor:"蘇經理", amounts:[1000,1000,1000,1000]},
+  {sponsor:"曾經理", amounts:[1000,1000,1000,1000]},
+  {sponsor:"林經理", amounts:[1000,1000,1000,1000]},
+  {sponsor:"資訊部", amounts:[1000,1000,1000,1000]},
+  {sponsor:"葉董事長", amounts:[2000,2000,2000,2000]},
+  {sponsor:"協力會", amounts:[3000,3000,3000,3000]},
+  {sponsor:"菁英會", amounts:[3000,3000,3000,3000]},
+  {sponsor:"富敬 鄭明祥 董事長", amounts:[1000,1000,1000]},
+  {sponsor:"華洋 余南賢 董事長", amounts:[1000,1000,1000]},
+  {sponsor:"中國端子 簡志翰 總經理", amounts:[1000,1000,1000]},
+  {sponsor:"全興 鄭鴻文 總經理", amounts:[1000,1000,1000]},
+  {sponsor:"亨通 夏智明 總經理", amounts:[1000,1000,1000]},
+  {sponsor:"明鴻 張峰旗 董事長", amounts:[1000,1000,1000]},
+  {sponsor:"俐準 林泰良 董事長", amounts:[1000,1000,1000]},
+  {sponsor:"興炳 黃義傑 總經理", amounts:[1000,1000,1000]},
+  {sponsor:"東培 陳奕偉 執行副總", amounts:[1000,1000,1000]},
+  {sponsor:"大復 楊博淵 總經理", amounts:[1000,1000,1000]},
+  {sponsor:"久鐵 魏士傑 總經理", amounts:[1000,1000,1000]},
+  {sponsor:GRAND, amounts:[0], grand:true},
+];
+const IS_HOST = new URLSearchParams(location.search).has("host");
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let people = new Map();      // id -> {name, dept}
+let draws = [];              // shown (finished) draws
+const seen = new Set();      // draw ids known
+const queue = [];            // draws waiting to animate
+let animating = false;
+let ready = false;          // 首次載入完成前，既有紀錄不播動畫
+let rotation = 0;            // radians
+let wheelIds = [];
+
+const $ = id => document.getElementById(id);
+const fmt = n => n ? "NT$ " + n.toLocaleString() : "董事長大獎";
+const label = p => p ? `${p.dept} ${p.name}` : "";
+
+/* ---------- wheel ---------- */
+const cv = $("wheel"), ctx = cv.getContext("2d");
+const COLORS = ["#c8102e","#f5c542","#8b0a1f","#ffde85","#e0452b","#fff1c7"];
+function drawWheel(){
+  const W = cv.width, R = W/2 - 8, n = Math.max(wheelIds.length,1);
+  ctx.clearRect(0,0,W,W);
+  ctx.save(); ctx.translate(W/2,W/2); ctx.rotate(rotation);
+  const step = 2*Math.PI/n;
+  for(let i=0;i<n;i++){
+    const a0 = -Math.PI/2 + i*step - step/2;
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,R,a0,a0+step); ctx.closePath();
+    const ci = i % (n%6===1?5:6);
+    ctx.fillStyle = COLORS[ci]; ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1; ctx.stroke();
+    const p = people.get(wheelIds[i]);
+    if(p){
+      ctx.save(); ctx.rotate(a0 + step/2);
+      ctx.fillStyle = (ci % 2 === 1) ? "#5a0000" : "#fff";
+      const fs = Math.max(14, Math.min(34, step*R*0.62));
+      ctx.font = `700 ${fs}px "PingFang TC","Microsoft JhengHei",sans-serif`;
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(p.name, R-14, 0);
+      ctx.restore();
+    }
+  }
+  ctx.beginPath(); ctx.arc(0,0,R,0,2*Math.PI); ctx.lineWidth=10; ctx.strokeStyle="#f5c542"; ctx.stroke();
+  ctx.restore();
+}
+// 尚未中獎者優先（與伺服器規則相同），用來顯示待機轉盤
+function eligibleNow(grand){
+  if(grand) return [...people.keys()].sort((a,b)=>a-b);
+  const cnt = new Map([...people.keys()].map(id=>[id,0]));
+  draws.filter(d=>d.sponsor!==GRAND).forEach(d=>cnt.set(d.participant_id,(cnt.get(d.participant_id)||0)+1));
+  const min = Math.min(...cnt.values());
+  return [...cnt.entries()].filter(([,c])=>c===min).map(([id])=>id).sort((a,b)=>a-b);
+}
+function idleWheel(){
+  const next = nextRound();
+  wheelIds = eligibleNow(next && next.grand);
+  drawWheel();
+}
+function hash(n){ n = (n*2654435761)>>>0; return (n % 1000)/1000; }
+
+function spinTo(d){
+  return new Promise(res=>{
+    wheelIds = d.pool_ids;
+    const n = wheelIds.length, step = 2*Math.PI/n;
+    const idx = wheelIds.indexOf(d.participant_id);
+    const jitter = (hash(d.id) - 0.5) * step * 0.7;
+    // 目標：第 idx 格中心轉到正上方
+    let target = -(idx*step) + jitter;
+    const base = rotation - (rotation % (2*Math.PI));
+    target = base + 2*Math.PI*7 + ((target % (2*Math.PI)) + 2*Math.PI) % (2*Math.PI);
+    const start = rotation, dur = d.seq > 1 ? 3800 : 5200, t0 = performance.now();
+    const ease = t => 1 - Math.pow(1-t, 4);
+    function frame(now){
+      const t = Math.min(1,(now-t0)/dur);
+      rotation = start + (target-start)*ease(t);
+      drawWheel();
+      if(t<1) requestAnimationFrame(frame); else res();
+    }
+    requestAnimationFrame(frame);
+  });
+}
+
+/* ---------- popup ---------- */
+function showPop(d, keepMs){
+  const p = people.get(d.participant_id);
+  $("popT").textContent = `🎉 ${d.sponsor} ${d.sponsor===GRAND?"大獎":"獎"}`;
+  $("popD").textContent = p ? p.dept : "";
+  $("popN").textContent = p ? p.name : d.winner_name;
+  $("popA").textContent = fmt(d.amount);
+  $("pop").classList.add("show");
+  confetti(d.sponsor===GRAND?120:40);
+  return new Promise(r=>setTimeout(()=>{ $("pop").classList.remove("show"); r(); }, keepMs));
+}
+$("pop").onclick = () => $("pop").classList.remove("show");
+function confetti(n){
+  for(let i=0;i<n;i++){
+    const c = document.createElement("div"); c.className="confetti";
+    c.style.left = Math.random()*100+"vw";
+    c.style.background = COLORS[i%6];
+    c.style.animationDuration = (1.8+Math.random()*1.8)+"s";
+    c.style.animationDelay = (Math.random()*.6)+"s";
+    document.body.appendChild(c); setTimeout(()=>c.remove(),4500);
+  }
+}
+
+/* ---------- list ---------- */
+function nextRound(){ const done = new Set(draws.map(d=>d.sponsor)); return ROUNDS.find(r=>!done.has(r.sponsor)); }
+function renderList(){
+  const groups = [];
+  draws.slice().sort((a,b)=>b.id-a.id).forEach(d=>{
+    let g = groups.find(g=>g.sponsor===d.sponsor);
+    if(!g){ g = {sponsor:d.sponsor, items:[]}; groups.push(g); }
+    g.items.unshift(d);
+  });
+  const list = $("list"); list.textContent = "";
+  if(!groups.length){ const e=document.createElement("div"); e.className="round"; e.textContent="尚未開始抽獎"; list.appendChild(e); }
+  groups.forEach(g=>{
+    const box = document.createElement("div"); box.className = "round" + (g.sponsor===GRAND?" grand":"");
+    const h = document.createElement("div"); h.className="h";
+    const s1 = document.createElement("span"); s1.textContent = g.sponsor===GRAND ? "👑 董事長大獎" : g.sponsor;
+    const s2 = document.createElement("span"); s2.textContent = fmt(g.items[0].amount) + (g.items.length>1?` × ${g.items.length}`:"");
+    h.append(s1,s2); box.appendChild(h);
+    const chips = document.createElement("div"); chips.className="chips";
+    g.items.forEach(d=>{
+      const p = people.get(d.participant_id);
+      const c = document.createElement("span"); c.className="chip";
+      const b = document.createElement("b"); b.textContent = p?p.dept:"";
+      c.append(b, document.createTextNode(p?p.name:d.winner_name));
+      chips.appendChild(c);
+    });
+    box.appendChild(chips); list.appendChild(box);
+  });
+  const doneRounds = new Set(draws.map(d=>d.sponsor)).size;
+  $("progress").textContent = `已抽 ${doneRounds} / ${ROUNDS.length} 輪・${draws.length} 個獎`;
+  if(IS_HOST) renderSelect();
+}
+function setNow(round, d){
+  if(!round){ $("nowSp").textContent = draws.length ? "🎊 全部抽獎完成！" : "等待主持人開始抽獎"; $("nowAm").textContent=""; return; }
+  $("nowSp").textContent = round.sponsor===GRAND ? "👑 董事長大獎" : `${round.sponsor} 獎`;
+  $("nowAm").textContent = round.grand ? "全體同仁都有機會！" :
+    `${fmt(round.amounts[0])} × ${round.amounts.length} 名` + (d?`（第 ${d.seq} 名）`:"");
+}
+
+/* ---------- data ---------- */
+async function loadAll(animateNew){
+  if(!people.size){
+    const {data, error} = await sb.from("participants").select("id,name,dept").order("id");
+    if(error) throw error;
+    data.forEach(p=>people.set(p.id,p));
+  }
+  const {data, error} = await sb.from("draws").select("*").order("id");
+  if(error) throw error;
+  const ids = new Set(data.map(d=>d.id));
+  // 撤銷／歸零：伺服器上已不存在的紀錄要移除
+  if(draws.some(d=>!ids.has(d.id)) || queue.some(d=>!ids.has(d.id))){
+    draws = draws.filter(d=>ids.has(d.id));
+    for(let i=queue.length-1;i>=0;i--) if(!ids.has(queue[i].id)) queue.splice(i,1);
+    [...seen].forEach(id=>{ if(!ids.has(id)) seen.delete(id); });
+  }
+  data.forEach(d=>{
+    if(seen.has(d.id)) return;
+    seen.add(d.id);
+    if(animateNew && ready) queue.push(d); else draws.push(d);
+  });
+  queue.sort((a,b)=>a.id-b.id);
+  ready = true;
+  renderList();
+  if(!animating){ idleWheel(); setNow(nextRound()); }
+  runQueue();
+}
+async function runQueue(){
+  if(animating || !queue.length) return;
+  animating = true; if(IS_HOST) $("btnDraw").disabled = true;
+  while(queue.length){
+    const d = queue.shift();
+    const round = ROUNDS.find(r=>r.sponsor===d.sponsor) || {sponsor:d.sponsor, amounts:[d.amount]};
+    setNow(round, d);
+    await spinTo(d);
+    draws.push(d); renderList();
+    const last = !queue.length;
+    await showPop(d, last ? 4500 : 2600);
+  }
+  animating = false; if(IS_HOST) $("btnDraw").disabled = false;
+  idleWheel(); setNow(nextRound());
+}
+function setStatus(on, text){ $("dot").classList.toggle("on",on); $("statusText").textContent = text; }
+
+sb.channel("draws-live")
+  .on("postgres_changes",{event:"*",schema:"public",table:"draws"},payload=>{
+    if(payload.eventType==="INSERT"){
+      const d = payload.new; if(!ready || seen.has(d.id)) return;
+      seen.add(d.id); queue.push(d); queue.sort((a,b)=>a.id-b.id); runQueue();
+    } else loadAll(false);
+  })
+  .subscribe(st=>{
+    if(st==="SUBSCRIBED"){ setStatus(true,"即時同步中"); loadAll(true); }
+    else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT"||st==="CLOSED") setStatus(false,"重新連線中…");
+  });
+// 備援：每 8 秒補抓一次（即時推播斷線時也不會漏）
+setInterval(()=>loadAll(true).catch(()=>{}), 8000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) loadAll(true).catch(()=>{}); });
+
+/* ---------- host ---------- */
+function renderSelect(){
+  const sel = $("sel"), cur = sel.value, done = new Set(draws.map(d=>d.sponsor));
+  sel.textContent = "";
+  ROUNDS.forEach((r,i)=>{
+    const o = document.createElement("option"); o.value = i;
+    o.textContent = `${i+1}. ${r.sponsor===GRAND?"👑 董事長大獎":r.sponsor}（${r.grand?"大獎":fmt(r.amounts[0])+" × "+r.amounts.length}）${done.has(r.sponsor)?" ✔ 已抽":""}`;
+    o.disabled = done.has(r.sponsor);
+    sel.appendChild(o);
+  });
+  const nx = nextRound();
+  sel.value = (cur!=="" && !done.has(ROUNDS[cur]?.sponsor)) ? cur : (nx ? ROUNDS.indexOf(nx) : "");
+}
+if(IS_HOST){
+  $("host").style.display = "block";
+  try{ $("pin").value = sessionStorage.getItem("pin") || ""; }catch(e){}
+  $("pin").oninput = () => { try{ sessionStorage.setItem("pin",$("pin").value); }catch(e){} };
+  const msg = t => $("msg").textContent = t || "";
+  $("btnDraw").onclick = async () => {
+    const r = ROUNDS[$("sel").value]; if(!r) return msg("沒有可抽的輪次");
+    $("btnDraw").disabled = true; msg("");
+    const {error} = await sb.rpc("draw_batch",{p_pin:$("pin").value, p_sponsor:r.sponsor, p_amounts:r.amounts, p_grand:!!r.grand});
+    if(error){ msg("❌ " + error.message); $("btnDraw").disabled = false; return; }
+    loadAll(true);
+  };
+  let armUndo=0, armReset=0;
+  $("btnUndo").onclick = async () => {
+    if(Date.now()-armUndo>3000){ armUndo=Date.now(); return msg("再按一次「撤銷上一輪」確認（3 秒內）"); }
+    armUndo=0; const {error} = await sb.rpc("undo_last_draw",{p_pin:$("pin").value});
+    msg(error ? "❌ "+error.message : "已撤銷上一輪"); loadAll(false);
+  };
+  $("btnReset").onclick = async () => {
+    if(Date.now()-armReset>3000){ armReset=Date.now(); return msg("⚠️ 再按一次「全部歸零」確認（3 秒內），所有中獎紀錄會清空"); }
+    armReset=0; const {error} = await sb.rpc("reset_draws",{p_pin:$("pin").value});
+    msg(error ? "❌ "+error.message : "已全部歸零"); loadAll(false);
+  };
+}
+loadAll(false).catch(e=>setStatus(false,"載入失敗，請重新整理"));
+</script>
+</body>
+</html>
