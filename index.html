@@ -151,6 +151,7 @@
   @keyframes rays{to{transform:rotate(360deg)}}
   #grand > *{position:relative}
   #grand .gt{font-size:26px;font-weight:900;font-style:italic;letter-spacing:.2em;color:var(--gold)}
+  #grand .gwho{font-size:16px;color:#DDE2EA;margin-top:2px}
   #grand .gamt{font-size:20px;font-weight:900;font-style:italic;color:#fff;margin-top:4px}
   #grand .cd{font-size:min(55vw,300px);font-weight:900;font-style:italic;line-height:1;margin:10px 0;
     background:linear-gradient(180deg,#fff 0%,#fff 40%,#C3CAD6 65%,#8D96A8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
@@ -261,7 +262,7 @@
 <div id="pop"><div class="multi"><div class="mh"><span id="popK"></span></div><div class="mwho" id="popWho"></div><div class="cards" id="cards"></div></div></div>
 
 <div id="grand" aria-live="polite"><div class="gbar t"></div>
-  <div class="gt">董事長獎</div><div class="gamt" id="gamt">NT$ 5,000</div><div class="cd" id="gcd">3</div>
+  <div class="gt">董事長獎</div><div class="gwho" id="gwho"></div><div class="gamt" id="gamt">NT$ 5,000</div><div class="cd" id="gcd">3</div>
   <div class="gname" id="gname"></div><div class="gdept" id="gdept"></div>
 <div class="gbar b"></div></div>
 
@@ -272,26 +273,26 @@ const GRAND = "董事長";
 const SPIN_MS = 5000;          // 每位抽獎人轉一次 5 秒，所有獎項一次開出
 // prize = 獎項名稱、sponsor = 抽獎人（依「最新獎項.jpg」）；董事長獎最後壓軸
 const ROUNDS = [
-  {prize:"頭獎", sponsor:"協理", amounts:[3000,3000,3000]},
-  {prize:"貳獎", sponsor:"葉董事長", amounts:[1500,1500,1500,1500]},
-  {prize:"參獎", sponsor:"蘇鴻瑜 經理", amounts:[1000,1000,1000,1000]},
-  {prize:"參獎", sponsor:"曾俊豪 經理", amounts:[1000,1000,1000,1000]},
-  {prize:"參獎", sponsor:"林世強 經理", amounts:[1000,1000,1000,1000]},
-  {prize:"參獎", sponsor:"陳依柔 課長", amounts:[1000,1000,1000,1000]},
-  {prize:"協力會特別獎", sponsor:"協力會會長", amounts:[1500,1500,1500,1500]},
-  {prize:"精英會特別獎", sponsor:"精英會會長", amounts:[1500,1500,1500,1500]},
-  {prize:"廠商贊助獎", sponsor:"富敬 鄭明祥 董事長", amounts:[1000,1000,1000]},
-  {prize:"廠商贊助獎", sponsor:"華洋 余南賢 董事長", amounts:[1000,1000,1000]},
-  {prize:"廠商贊助獎", sponsor:"中端 簡志翰 總經理", amounts:[1000,1000,1000]},
-  {prize:"廠商贊助獎", sponsor:"全興 鄭鴻文 總經理", amounts:[1000,1000,1000]},
-  {prize:"廠商贊助獎", sponsor:"亨通 夏智明 總經理", amounts:[1000,1000,1000]},
-  {prize:"廠商贊助獎", sponsor:"明鴻 張峰旗 董事長", amounts:[1000,1000,1000]},
-  {prize:"廠商贊助獎", sponsor:"俐準 林泰良 董事長", amounts:[1000,1000,1000]},
-  {prize:"廠商贊助獎", sponsor:"興炳 黃義傑 總經理", amounts:[1000,1000,1000]},
-  {prize:"廠商贊助獎", sponsor:"東培 陳奕偉 執行副總", amounts:[1000,1000,1000]},
-  {prize:"廠商贊助獎", sponsor:"大復 楊博淵 總經理", amounts:[1000,1000,1000]},
-  {prize:"廠商贊助獎", sponsor:"久鐵 魏士傑 總經理", amounts:[1000,1000,1000]},
-  {prize:"董事長獎", sponsor:GRAND, amounts:[5000], grand:true},
+  {prize:"頭獎", sponsor:"協理", who:"柯佳男 協理", kind:"現金", amounts:[3000,3000,3000]},
+  {prize:"貳獎", sponsor:"葉董事長", who:"葉豐義 董事長", kind:"禮券", amounts:[1500,1500,1500,1500]},
+  {prize:"參獎", sponsor:"蘇鴻瑜 經理", kind:"現金", amounts:[1000,1000,1000,1000]},
+  {prize:"參獎", sponsor:"曾俊豪 經理", kind:"現金", amounts:[1000,1000,1000,1000]},
+  {prize:"參獎", sponsor:"林世強 經理", kind:"現金", amounts:[1000,1000,1000,1000]},
+  {prize:"參獎", sponsor:"陳依柔 課長", kind:"禮券", amounts:[1000,1000,1000,1000]},
+  {prize:"協力會特別獎", sponsor:"協力會會長", who:"協力會 鄭會長", kind:"禮券", amounts:[1500,1500,1500,1500]},
+  {prize:"精英會特別獎", sponsor:"精英會會長", who:"精英會 陳會長", kind:"禮券", amounts:[1500,1500,1500,1500]},
+  {prize:"廠商贊助獎", sponsor:"富敬 鄭明祥 董事長", kind:"禮券", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"華洋 余南賢 董事長", kind:"禮券", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"中端 簡志翰 總經理", kind:"禮券", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"全興 鄭鴻文 總經理", kind:"禮券", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"亨通 夏智明 總經理", kind:"禮券", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"明鴻 張峰旗 董事長", kind:"禮券", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"俐準 林泰良 董事長", kind:"禮券", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"興炳 黃義傑 總經理", kind:"禮券", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"東培 陳奕偉 執行副總", who:"東培 陳奕瑋 執行副總", kind:"禮券", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"大復 楊博淵 總經理", kind:"禮券", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"久鐵 魏士傑 總經理", kind:"禮券", amounts:[1000,1000,1000]},
+  {prize:"董事長獎", sponsor:GRAND, who:"柯俊斌 董事長", kind:"現金", amounts:[5000], grand:true},
 ];
 const BONUS = "加碼獎";
 const isBonus = s => typeof s === "string" && s.startsWith(BONUS);
@@ -315,7 +316,9 @@ const $ = id => document.getElementById(id);
 const fmt = n => n ? "NT$ " + n.toLocaleString() : "董事長大獎";
 const roundOf = s => ROUNDS.find(r=>r.sponsor===s);
 const prizeTitle = s => (roundOf(s) || {}).prize || (isBonus(s) ? BONUS : s);                      // 獎項名稱
-const whoOf = s => isBonus(s) ? (s.replace(/^加碼獎[・ ]?/,"") || "現場加碼") : s;                    // 抽獎人
+const whoOf = s => isBonus(s) ? (s.replace(/^加碼獎[・ ]?/,"") || "現場加碼") : ((roundOf(s) || {}).who || s);   // 抽獎人（顯示用全名）
+const kindOf = s => (roundOf(s) || {}).kind || "";                                                     // 現金／禮券
+const money = (s, n) => (kindOf(s) ? kindOf(s) + " " : "") + fmt(n);
 const fullTitle = s => `${prizeTitle(s)}｜${whoOf(s)}`;
 
 /* ---------- 轉盤（G3：紅／皇家藍／白，銀色金屬外框） ---------- */
@@ -389,7 +392,7 @@ function showBatch(items, keepMs){
     const no = document.createElement("div"); no.className = "no"; no.textContent = `第 ${d.seq} 名`;
     const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = p ? p.name : d.winner_name;
     const dp = document.createElement("div"); dp.className = "dp"; dp.textContent = p ? p.dept : "";
-    const am = document.createElement("div"); am.className = "am"; am.textContent = fmt(d.amount);
+    const am = document.createElement("div"); am.className = "am"; am.textContent = money(d.sponsor, d.amount);
     c.append(fl,no,nm,dp,am); box.appendChild(c);
   });
   $("pop").classList.add("show");
@@ -489,7 +492,7 @@ $("snd").onclick = () => {
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 // 董事長大獎：全螢幕倒數 3、2、1 → 轉盤 5 秒 → 全螢幕公布
 async function grandShow(d){
-  const g = $("grand"), cd = $("gcd"); $("gamt").textContent = fmt(d.amount);
+  const g = $("grand"), cd = $("gcd"); $("gamt").textContent = money(d.sponsor, d.amount); $("gwho").textContent = `抽獎人：${whoOf(d.sponsor)}`;
   $("gname").style.display = "none"; $("gdept").style.display = "none"; cd.style.display = "block";
   g.classList.add("show");
   for(const n of [3,2,1]){ sfx.beep(); cd.textContent = n; cd.classList.remove("tick"); void cd.offsetWidth; cd.classList.add("tick"); await sleep(1000); }
@@ -525,7 +528,7 @@ function renderPrizes(){
       if(!isDone) left += r.amounts.length;
       const row = document.createElement("div"); row.className = "pr" + (isDone ? " done" : "") + (isNow ? " cur" : "");
       const w = document.createElement("span"); w.className = "w"; w.textContent = whoOf(r.sponsor);
-      const m = document.createElement("span"); m.className = "m"; m.textContent = `${fmt(r.amounts[0])} × ${r.amounts.length}`;
+      const m = document.createElement("span"); m.className = "m"; m.textContent = `${money(r.sponsor, r.amounts[0])} × ${r.amounts.length}`;
       const st = document.createElement("span"); st.className = "st"; st.textContent = isDone ? "已開獎" : isNow ? "即將開獎" : "待抽";
       row.append(w, m, st); sec.appendChild(row);
     });
@@ -578,13 +581,13 @@ function renderList(){
     const box = document.createElement("div"); box.className = "round" + (g.sponsor===GRAND ? " grand" : "");
     const h = document.createElement("div"); h.className = "h";
     const b = document.createElement("b"); b.textContent = fullTitle(g.sponsor);
-    const s = document.createElement("span"); s.textContent = `${fmt(g.items[0].amount)} × ${g.items.length}`;
+    const s = document.createElement("span"); s.textContent = `${money(g.sponsor, g.items[0].amount)} × ${g.items.length}`;
     h.append(b, s); box.appendChild(h);
     g.items.forEach(d=>{
       const p = people.get(d.participant_id);
       const r = document.createElement("div"); r.className = "row";
       const n = document.createElement("span"); n.textContent = p ? `${p.dept} ${p.name}` : d.winner_name;
-      const a = document.createElement("em"); a.textContent = fmt(d.amount);
+      const a = document.createElement("em"); a.textContent = money(d.sponsor, d.amount);
       r.append(n, a); box.appendChild(r);
     });
     list.appendChild(box);
@@ -601,7 +604,7 @@ function setNow(round, d){
   } else {
     $("nowSp").textContent = prizeTitle(round.sponsor);
     $("nowWho").textContent = `抽獎人：${whoOf(round.sponsor)}`;
-    $("nowAm").textContent = `${fmt(round.amounts[0])} × ${round.amounts.length} 名` + (round.grand || round.bonus ? "・全員有機會" : "");
+    $("nowAm").textContent = `${money(round.sponsor, round.amounts[0])} × ${round.amounts.length} 名` + (round.grand || round.bonus ? "・全員有機會" : "");
   }
   const key = $("nowSp").textContent;
   if(key !== lastNow){ lastNow = key; const el = $("now"); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
@@ -724,7 +727,7 @@ function renderSelect(){
     b.className = "opt" + (r.grand ? " grand" : "") + (r.bonus ? " bonus" : "") + (done.has(r.sponsor) ? " done" : "");
     const pz = document.createElement("b"); pz.className = "pz"; pz.textContent = prizeTitle(r.sponsor);
     const wh = document.createElement("span"); wh.className = "wh"; wh.textContent = whoOf(r.sponsor);
-    const sm = document.createElement("small"); sm.textContent = done.has(r.sponsor) ? "✔ 已抽" : `${fmt(r.amounts[0])} × ${r.amounts.length} 名` + (r.grand ? "・最後壓軸" : r.bonus ? "・全員有機會" : "");
+    const sm = document.createElement("small"); sm.textContent = done.has(r.sponsor) ? "✔ 已抽" : `${money(r.sponsor, r.amounts[0])} × ${r.amounts.length} 名` + (r.grand ? "・最後壓軸" : r.bonus ? "・全員有機會" : "");
     b.append(pz, wh, sm);
     b.disabled = done.has(r.sponsor);
     b.onclick = () => { selectRound(i); try{ window.scrollTo({top:0, behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); } };
