@@ -53,7 +53,14 @@
   .win{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42%;aspect-ratio:1;border-radius:50%;
     background:radial-gradient(circle,var(--royal2),#16336F);display:flex;flex-direction:column;align-items:center;justify-content:center;
     box-shadow:0 0 0 3px #F2F4F7,0 0 0 5px #8A93A5,0 0 0 9px var(--red),0 8px 20px rgba(0,0,0,.45)}
-  .win small{font-size:12px;color:#DDE2EA}
+  .win small{font-size:12px;color:#DDE2EA;max-width:86%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .win.go{cursor:pointer;background:radial-gradient(circle at 40% 35%,#FF4A5C,#E80013 55%,#A8000E);border:0;color:#fff;font-family:inherit;
+    animation:gopulse 1.6s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+  .win.go small{color:#FFE9A8;font-weight:700}
+  .win.go b{font-size:clamp(22px,7vw,28px)}
+  .win.go:active{transform:translate(-50%,-50%) scale(.95)}
+  @keyframes gopulse{0%,100%{box-shadow:0 0 0 3px #F2F4F7,0 0 0 5px #8A93A5,0 0 0 9px #fff,0 0 0 9px rgba(232,0,19,.6),0 8px 20px rgba(0,0,0,.45)}
+    50%{box-shadow:0 0 0 3px #F2F4F7,0 0 0 5px #8A93A5,0 0 0 9px #fff,0 0 0 22px rgba(232,0,19,0),0 8px 20px rgba(0,0,0,.45)}}
   .win b{font-size:clamp(22px,7.5vw,30px);font-weight:900;font-style:italic;letter-spacing:.04em;white-space:nowrap}
 
   /* 中獎名單 */
@@ -169,7 +176,7 @@
 
 <div class="wheel-wrap">
   <canvas id="wheel" width="720" height="720" aria-hidden="true"></canvas>
-  <div class="win"><small id="winLabel">準備中</small><b id="winName">－</b></div>
+  <div class="win" id="win" role="button" aria-label="開始抽獎"><small id="winLabel">準備中</small><b id="winName">－</b></div>
 </div>
 
 <div id="demo" style="display:none;margin:18px 22px 0;padding:12px;border:1px dashed #FFD400;background:rgba(10,26,70,.75)">
@@ -180,9 +187,9 @@
 <div id="host">
   <h3>主持人控制台</h3>
   <div class="r" id="pinRow"><input id="pin" type="password" inputmode="numeric" placeholder="主持人密碼"></div>
-  <div class="tip">① 先點選這一輪的抽獎人　② 再按下方「開始抽獎」</div>
+  <div class="tip">① 點選這一輪的抽獎人（大家手機會同步顯示）　② 按轉盤正中間的紅色「開始抽獎」</div>
   <div class="grid" id="sel"></div>
-  <div class="r"><button id="btnDraw">開始抽獎</button></div>
+  <div class="r" style="display:none"><button id="btnDraw">開始抽獎</button></div>
   <div class="r" id="adminRow"><button class="ghost" id="btnUndo">撤銷上一輪</button><button class="danger" id="btnReset">全部歸零（彩排用）</button></div>
   <div id="msg"></div>
 </div>
@@ -477,10 +484,14 @@ function setNow(round, d){
   const key = $("nowSp").textContent;
   if(key !== lastNow){ lastNow = key; const el = $("now"); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
 }
+let liveSponsor = null;   // 主持人目前選的抽獎人（同步到所有手機）
 function idle(){
   if((IS_HOST || DEMO) && selIdx >= 0 && ROUNDS[selIdx]){ drawWheel(); selectRound(selIdx); return; }
-  const nx = nextRound();
-  $("winLabel").textContent = nx ? "下一輪" : "完畢";
+  $("win").classList.remove("go");
+  const done = new Set(draws.map(d=>d.sponsor));
+  const live = ROUNDS.find(r=>r.sponsor===liveSponsor && !done.has(r.sponsor));
+  const nx = live || nextRound();
+  $("winLabel").textContent = nx ? (live ? "準備抽" : "下一輪") : "完畢";
   $("winName").textContent = nx ? (nx.grand ? "大獎" : nx.sponsor.split(" ")[0]) : "🎉";
   drawWheel(); setNow(nx);
 }
@@ -495,6 +506,7 @@ async function loadAll(animateNew){
   if(DEMO){ ready = true; renderList(); if(!animating) idle(); runQueue(); setStatus(true,"測試模式"); return; }
   const {data, error} = await sb.from("draws").select("*").order("id");
   if(error) throw error;
+  try{ const ls = await sb.from("live_state").select("sponsor").eq("id",1).maybeSingle(); if(ls.data) liveSponsor = ls.data.sponsor; }catch(e){}
   const ids = new Set(data.map(d=>d.id));
   if(draws.some(d=>!ids.has(d.id)) || queue.some(d=>!ids.has(d.id))){
     draws = draws.filter(d=>ids.has(d.id));
@@ -515,6 +527,7 @@ async function loadAll(animateNew){
 async function runQueue(){
   if(animating || !queue.length) return;
   animating = true; if(IS_HOST || DEMO) $("btnDraw").disabled = true;
+  $("win").classList.remove("go");
   try{ window.scrollTo({top:0, behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); }   // 開抽時捲回轉盤
   while(queue.length){
     const sponsor = queue[0].sponsor;
@@ -543,6 +556,10 @@ if(!DEMO) sb.channel("draws-live")
       seen.add(d.id); queue.push(d); queue.sort((a,b)=>a.id-b.id); runQueue();
     } else loadAll(false);
   })
+  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"live_state"},payload=>{
+    liveSponsor = payload.new && payload.new.sponsor;
+    if(!animating && !IS_HOST) idle();
+  })
   .subscribe(st=>{
     if(st==="SUBSCRIBED"){ setStatus(true,"即時同步中"); loadAll(true); }
     else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT"||st==="CLOSED") setStatus(false,"重新連線中…");
@@ -557,8 +574,21 @@ function selectRound(i){
   selIdx = i; const r = ROUNDS[i];
   document.querySelectorAll(".opt").forEach(b=>b.classList.toggle("sel", +b.dataset.i===i));
   $("btnDraw").textContent = r ? `開始抽獎：${prizeTitle(r.sponsor)}` : "全部抽完了";
-  if(!animating && r){ setNow(r); $("winLabel").textContent = "準備抽"; $("winName").textContent = r.grand ? "大獎" : r.sponsor.split(" ")[0]; }
+  if(!animating && r){ setNow(r); $("winLabel").textContent = prizeTitle(r.sponsor); $("winName").textContent = "開始抽獎"; $("win").classList.add("go"); }
+  if(!r) $("win").classList.remove("go");
+  if(IS_HOST && r && r.sponsor !== liveSponsor) pushLive(r.sponsor);
 }
+let pushTimer = null;
+function pushLive(sponsor){
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(async ()=>{
+    const pin = $("pin").value; if(!pin){ $("msg").textContent = "請先輸入主持人密碼，大家的手機才會同步顯示"; return; }
+    const {error} = await sb.rpc("set_round",{p_pin:pin, p_sponsor:sponsor});
+    if(error){ $("msg").textContent = "❌ " + error.message; return; }
+    liveSponsor = sponsor; $("msg").textContent = `已同步：大家手機顯示「${prizeTitle(sponsor)}」`;
+  }, 250);
+}
+$("win").onclick = () => { if((IS_HOST || DEMO) && !animating && $("win").classList.contains("go")) $("btnDraw").click(); };
 function renderSelect(){
   const box = $("sel"), done = new Set(draws.concat(queue).map(d=>d.sponsor));
   box.textContent = "";
@@ -569,7 +599,7 @@ function renderSelect(){
     const sm = document.createElement("small"); sm.textContent = done.has(r.sponsor) ? "✔ 已抽" : (r.grand ? "最後壓軸・全員有機會" : `${fmt(r.amounts[0])} × ${r.amounts.length} 名`);
     b.appendChild(sm);
     b.disabled = done.has(r.sponsor);
-    b.onclick = () => selectRound(i);
+    b.onclick = () => { selectRound(i); try{ window.scrollTo({top:0, behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); } };
     box.appendChild(b);
   });
   if(selIdx < 0 || done.has(ROUNDS[selIdx]?.sponsor)){ const nx = nextRound(); selIdx = nx ? ROUNDS.indexOf(nx) : -1; }
@@ -578,7 +608,7 @@ function renderSelect(){
 if(IS_HOST){
   $("host").style.display = "block";
   try{ $("pin").value = sessionStorage.getItem("pin") || ""; }catch(e){}
-  $("pin").oninput = () => { try{ sessionStorage.setItem("pin",$("pin").value); }catch(e){} };
+  $("pin").oninput = () => { try{ sessionStorage.setItem("pin",$("pin").value); }catch(e){} liveSponsor = null; if(ROUNDS[selIdx]) pushLive(ROUNDS[selIdx].sponsor); };
   const msg = t => $("msg").textContent = t || "";
   $("btnDraw").onclick = async () => {
     const r = ROUNDS[selIdx]; if(!r) return msg("請先點選要抽的抽獎人");
