@@ -74,6 +74,23 @@
   #pop{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:28px;background:rgba(10,22,58,.6);
     -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);z-index:10}
   #pop.show{display:flex}
+  .multi{width:min(100%,440px);text-align:center}
+  .multi .mh{display:inline-block;max-width:100%;margin-bottom:12px;padding:6px 20px;transform:skewX(-10deg);background:var(--red);border:2px solid var(--silver);
+    font-size:20px;font-weight:900;font-style:italic;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  .multi .mh span{display:inline-block;transform:skewX(10deg)}
+  .multi .mh small{font-size:14px;color:var(--gold);margin-left:8px}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .cards.n1{grid-template-columns:1fr}
+  .cards.n3 .mini:last-child{grid-column:1/-1;width:calc(50% - 6px);justify-self:center}
+  .mini{background:linear-gradient(180deg,#fff 0,#fff 70%,#F2F5FB);color:var(--royal);outline:3px solid var(--silver);outline-offset:-3px;
+    box-shadow:0 14px 30px rgba(0,0,0,.45);padding:0 0 12px;overflow:hidden;opacity:0;animation:minipop .5s cubic-bezier(.2,1.5,.4,1) forwards}
+  @keyframes minipop{from{opacity:0;transform:translateY(30px) scale(.6) rotate(-4deg)}to{opacity:1;transform:none}}
+  .mini .flag{height:14px;background-size:14px 14px;border-bottom-width:2px}
+  .mini .no{font-size:12px;color:var(--red);font-weight:900;font-style:italic;margin-top:8px}
+  .mini .nm{font-size:clamp(26px,8.5vw,34px);font-weight:900;font-style:italic;line-height:1.2;margin:2px 0}
+  .mini .dp{font-size:13px;color:#5B6478}
+  .mini .am{display:inline-block;margin-top:8px;padding:2px 10px;font-size:16px;font-weight:900;font-style:italic;color:var(--red);
+    border-top:2px solid var(--red);border-bottom:2px solid var(--red);box-shadow:0 0 0 2px var(--silver)}
   .card{width:min(100%,360px);text-align:center;padding:0 0 24px;color:var(--royal);position:relative;overflow:hidden;
     background:linear-gradient(180deg,#fff 0,#fff 70%,#F2F5FB);outline:3px solid var(--silver);outline-offset:-3px;
     box-shadow:0 26px 60px rgba(0,0,0,.5);animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
@@ -178,7 +195,7 @@
 
 <button id="snd" class="off" type="button">🔇 點我開聲音</button>
 
-<div id="pop"><div class="card" id="card"><div class="flag"></div><div class="k" id="popK"></div><div class="amt" id="popA"></div><div class="names" id="popNames"></div></div></div>
+<div id="pop"><div class="multi"><div class="mh"><span id="popK"></span></div><div class="cards" id="cards"></div></div></div>
 
 <div id="grand" aria-live="polite"><div class="gbar t"></div>
   <div class="gt">董事長大獎</div><div class="cd" id="gcd">3</div>
@@ -191,7 +208,7 @@ const SUPABASE_KEY = "sb_publishable_GKQl8BbFH-4BI4166l6iAQ_wh2U0Wth";
 const GRAND = "董事長";
 const SPIN_MS = 5000;          // 每位抽獎人轉一次 5 秒，所有獎項一次開出
 const ROUNDS = [
-  {sponsor:"協理", amounts:[3000,3000,3000,3000]},
+  {sponsor:"協理", amounts:[5000,5000,5000]},
   {sponsor:"蘇經理", amounts:[1000,1000,1000,1000]},
   {sponsor:"曾經理", amounts:[1000,1000,1000,1000]},
   {sponsor:"林經理", amounts:[1000,1000,1000,1000]},
@@ -286,16 +303,17 @@ function spin(items){
 function showBatch(items, keepMs){
   const first = items[0];
   $("popK").textContent = prizeTitle(first.sponsor);
-  $("popA").textContent = `${fmt(first.amount)} × ${items.length} 名`;
-  const box = $("popNames"); box.textContent = "";
+  const box = $("cards"); box.textContent = ""; box.className = "cards n" + Math.min(items.length,4);
   items.forEach((d,i)=>{
     const p = people.get(d.participant_id);
-    const r = document.createElement("div"); r.style.animationDelay = (0.15 + i*0.25)+"s";
-    const n = document.createElement("b"); n.textContent = p ? p.name : d.winner_name;
-    const t = document.createElement("span"); t.textContent = p ? p.dept : "";
-    r.append(n,t); box.appendChild(r);
+    const c = document.createElement("div"); c.className = "mini"; c.style.animationDelay = (i*0.18)+"s";
+    const fl = document.createElement("div"); fl.className = "flag";
+    const no = document.createElement("div"); no.className = "no"; no.textContent = `第 ${d.seq} 名`;
+    const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = p ? p.name : d.winner_name;
+    const dp = document.createElement("div"); dp.className = "dp"; dp.textContent = p ? p.dept : "";
+    const am = document.createElement("div"); am.className = "am"; am.textContent = fmt(d.amount);
+    c.append(fl,no,nm,dp,am); box.appendChild(c);
   });
-  $("card").style.animation = "none"; void $("card").offsetWidth; $("card").style.animation = "";
   $("pop").classList.add("show");
   confetti(60); sfx.win();
   return new Promise(r=>setTimeout(()=>{ $("pop").classList.remove("show"); r(); }, keepMs));
