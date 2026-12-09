@@ -124,6 +124,14 @@
   .ghost{background:transparent;color:#fff;border:1px solid var(--silver)!important}
   .danger{background:transparent;color:#FF8A8A;border:1px solid #FF8A8A!important}
   #msg{font-size:13px;color:#FFB3B3;min-height:18px}
+  #host .tip{font-size:12px;color:#C9D3E6;margin:2px 0 6px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+  .opt{padding:8px 10px;text-align:left;background:#0E2050;border:1px solid #6E7A99!important;color:#fff;font-size:13px!important;font-weight:400!important;line-height:1.35;cursor:pointer}
+  .opt small{display:block;color:var(--gold);font-size:12px}
+  .opt.sel{background:var(--red);border-color:#fff!important;box-shadow:0 0 0 2px #fff}
+  .opt.sel small{color:#fff}
+  .opt.done{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+  .opt.grand{grid-column:1/-1;border-color:var(--gold)!important}
   :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
   .confetti{position:fixed;top:-12px;width:8px;height:14px;z-index:11;pointer-events:none;animation:fall linear forwards}
@@ -154,10 +162,11 @@
 </div>
 <div id="host">
   <h3>主持人控制台</h3>
-  <div class="r"><input id="pin" type="password" inputmode="numeric" placeholder="主持人密碼"></div>
-  <div class="r"><select id="sel"></select></div>
+  <div class="r" id="pinRow"><input id="pin" type="password" inputmode="numeric" placeholder="主持人密碼"></div>
+  <div class="tip">① 先點選這一輪的抽獎人　② 再按下方「開始抽獎」</div>
+  <div class="grid" id="sel"></div>
   <div class="r"><button id="btnDraw">開始抽獎</button></div>
-  <div class="r"><button class="ghost" id="btnUndo">撤銷上一輪</button><button class="danger" id="btnReset">全部歸零（彩排用）</button></div>
+  <div class="r" id="adminRow"><button class="ghost" id="btnUndo">撤銷上一輪</button><button class="danger" id="btnReset">全部歸零（彩排用）</button></div>
   <div id="msg"></div>
 </div>
 
@@ -436,7 +445,7 @@ function renderList(){
     list.appendChild(box);
   });
   $("progress").textContent = `已開 ${new Set(draws.map(d=>d.sponsor)).size}／${ROUNDS.length} 輪，共 ${draws.length} 個獎`;
-  if(IS_HOST) renderSelect();
+  if(IS_HOST || DEMO) renderSelect();
 }
 let lastNow = "";
 function setNow(round, d){
@@ -451,6 +460,7 @@ function setNow(round, d){
   if(key !== lastNow){ lastNow = key; const el = $("now"); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
 }
 function idle(){
+  if((IS_HOST || DEMO) && selIdx >= 0 && ROUNDS[selIdx]){ drawWheel(); selectRound(selIdx); return; }
   const nx = nextRound();
   $("winLabel").textContent = nx ? "下一輪" : "完畢";
   $("winName").textContent = nx ? (nx.grand ? "大獎" : nx.sponsor.split(" ")[0]) : "🎉";
@@ -486,7 +496,8 @@ async function loadAll(animateNew){
 }
 async function runQueue(){
   if(animating || !queue.length) return;
-  animating = true; if(IS_HOST) $("btnDraw").disabled = true;
+  animating = true; if(IS_HOST || DEMO) $("btnDraw").disabled = true;
+  try{ window.scrollTo({top:0, behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); }   // 開抽時捲回轉盤
   while(queue.length){
     const sponsor = queue[0].sponsor;
     const round = ROUNDS.find(r=>r.sponsor===sponsor) || {sponsor, amounts:[queue[0].amount]};
@@ -502,7 +513,7 @@ async function runQueue(){
     items.forEach(d=>draws.push(d)); renderList();
     if(!round.grand) await showBatch(items, 7000);
   }
-  animating = false; if(IS_HOST) $("btnDraw").disabled = false;
+  animating = false; if(IS_HOST || DEMO) $("btnDraw").disabled = false;
   idle();
 }
 function setStatus(on, text){ $("dot").classList.toggle("on",on); $("statusText").textContent = text; }
@@ -523,16 +534,28 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden && soundO
 if(!DEMO) document.addEventListener("visibilitychange",()=>{ if(!document.hidden) loadAll(true).catch(()=>{}); });
 
 /* ---------- 主持人 ---------- */
+let selIdx = -1;
+function selectRound(i){
+  selIdx = i; const r = ROUNDS[i];
+  document.querySelectorAll(".opt").forEach(b=>b.classList.toggle("sel", +b.dataset.i===i));
+  $("btnDraw").textContent = r ? `開始抽獎：${prizeTitle(r.sponsor)}` : "全部抽完了";
+  if(!animating && r){ setNow(r); $("winLabel").textContent = "準備抽"; $("winName").textContent = r.grand ? "大獎" : r.sponsor.split(" ")[0]; }
+}
 function renderSelect(){
-  const sel = $("sel"), cur = sel.value, done = new Set(draws.map(d=>d.sponsor));
-  sel.textContent = "";
+  const box = $("sel"), done = new Set(draws.concat(queue).map(d=>d.sponsor));
+  box.textContent = "";
   ROUNDS.forEach((r,i)=>{
-    const o = document.createElement("option"); o.value = i;
-    o.textContent = `${i+1}. ${prizeTitle(r.sponsor)}（${r.grand ? "大獎" : fmt(r.amounts[0])+" × "+r.amounts.length}）${done.has(r.sponsor) ? " ✔ 已抽" : ""}`;
-    o.disabled = done.has(r.sponsor); sel.appendChild(o);
+    const b = document.createElement("button"); b.type = "button"; b.dataset.i = i;
+    b.className = "opt" + (r.grand ? " grand" : "") + (done.has(r.sponsor) ? " done" : "");
+    b.textContent = prizeTitle(r.sponsor);
+    const sm = document.createElement("small"); sm.textContent = done.has(r.sponsor) ? "✔ 已抽" : (r.grand ? "最後壓軸・全員有機會" : `${fmt(r.amounts[0])} × ${r.amounts.length} 名`);
+    b.appendChild(sm);
+    b.disabled = done.has(r.sponsor);
+    b.onclick = () => selectRound(i);
+    box.appendChild(b);
   });
-  const nx = nextRound();
-  sel.value = (cur!=="" && !done.has(ROUNDS[cur]?.sponsor)) ? cur : (nx ? ROUNDS.indexOf(nx) : "");
+  if(selIdx < 0 || done.has(ROUNDS[selIdx]?.sponsor)){ const nx = nextRound(); selIdx = nx ? ROUNDS.indexOf(nx) : -1; }
+  selectRound(selIdx);
 }
 if(IS_HOST){
   $("host").style.display = "block";
@@ -540,7 +563,7 @@ if(IS_HOST){
   $("pin").oninput = () => { try{ sessionStorage.setItem("pin",$("pin").value); }catch(e){} };
   const msg = t => $("msg").textContent = t || "";
   $("btnDraw").onclick = async () => {
-    const r = ROUNDS[$("sel").value]; if(!r) return msg("沒有可抽的輪次");
+    const r = ROUNDS[selIdx]; if(!r) return msg("請先點選要抽的抽獎人");
     $("btnDraw").disabled = true; msg("");
     const {error} = await sb.rpc("draw_batch",{p_pin:$("pin").value, p_sponsor:r.sponsor, p_amounts:r.amounts, p_grand:!!r.grand});
     if(error){ msg("❌ " + error.message); $("btnDraw").disabled = false; return; }
@@ -560,6 +583,9 @@ if(IS_HOST){
 }
 if(DEMO){
   $("demo").style.display = "block";
+  $("host").style.display = "block"; $("pinRow").style.display = "none"; $("adminRow").style.display = "none";
+  $("host").querySelector("h3").textContent = "測試模式：選擇抽獎人";
+  $("demoNext").style.display = "none";
   let fid = 900000;
   const fake = r => {
     const cnt = new Map([...people.keys()].map(id=>[id,0]));
@@ -571,6 +597,7 @@ if(DEMO){
       return {id:++fid, sponsor:r.sponsor, prize_name:r.sponsor, participant_id:pick, winner_name:people.get(pick).name, pool_ids:pool, amount:amt, seq:i+1};
     });
   };
+  $("btnDraw").onclick = () => { if(animating) return; const r = ROUNDS[selIdx]; if(!r) return; queue.push(...fake(r)); renderSelect(); runQueue(); };
   $("demoNext").onclick = () => { if(animating) return; const r = nextRound(); if(!r) return; queue.push(...fake(r)); runQueue(); };
   $("demoGrand").onclick = () => { if(animating) return; const r = ROUNDS.find(x=>x.grand); queue.push(...fake(r)); runQueue(); };
 }
