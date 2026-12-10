@@ -752,6 +752,9 @@ $("btnBonus").onclick = () => {
 if(IS_HOST){
   $("host").style.display = "block";
   try{ $("pin").value = sessionStorage.getItem("pin") || ""; }catch(e){}
+  // 主持人專屬連結（?host=金鑰）：自動帶入，不用輸入密碼
+  const HOST_KEY = QS.get("host");
+  if(HOST_KEY){ $("pin").value = HOST_KEY; $("pinRow").style.display = "none"; }
   $("pin").oninput = () => { try{ sessionStorage.setItem("pin",$("pin").value); }catch(e){} liveSponsor = null; if(ROUNDS[selIdx]) pushLive(ROUNDS[selIdx]); };
   const msg = t => $("msg").textContent = t || "";
   $("btnDraw").onclick = async () => {
