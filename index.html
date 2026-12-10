@@ -220,7 +220,9 @@
   .opt.sel small{color:#fff}
   .opt.done{opacity:.35;text-decoration:line-through;cursor:not-allowed}
   .opt.grand{grid-column:1/-1;border-color:var(--gold)!important}
-  .opt.bonus{grid-column:1/-1;border-color:#7CFFB2!important;background:#0E3A3A}
+  .opt.bonus{grid-column:1/-1;border-color:#7CFFB2!important;background:#0E3A3A;position:relative}
+  .opt .del{position:absolute;top:8px;right:8px;padding:4px 10px;border-radius:999px;border:1px solid #fff;background:rgba(0,0,0,.35);color:#fff;font-size:13px;font-weight:700;text-decoration:none}
+  .opt .del.arm{background:#E80013;border-color:#FFD400}
   .bonusBox{margin:4px 0 12px;padding:10px;border:1px dashed #7CFFB2;background:rgba(14,58,58,.5)}
   .bonusBox h4{font-size:14px;color:#7CFFB2;margin-bottom:8px}
   .bonusBox .r input{min-width:0!important}
@@ -337,6 +339,12 @@ function ensureRound(sponsor, amount, qty){
     ROUNDS.splice(ROUNDS.findIndex(x=>x.grand), 0, r);
   }
   return r;
+}
+// 觀眾端：主持人刪掉（還沒抽、也不是目前這輪）的加碼獎，從畫面移除
+function pruneBonus(drawnSponsors){
+  if(typeof IS_HOST !== "undefined" && (IS_HOST || DEMO)) return;
+  for(let i=ROUNDS.length-1;i>=0;i--){ const r = ROUNDS[i];
+    if(r.bonus && !drawnSponsors.has(r.sponsor) && r.sponsor !== liveSponsor) ROUNDS.splice(i,1); }
 }
 const QS = new URLSearchParams(location.search);
 const DEMO = QS.has("demo");            // 測試模式：只在自己手機上模擬，不寫入資料庫
@@ -671,6 +679,7 @@ async function loadAll(animateNew){
   Object.entries(bcount).forEach(([sp,v])=>ensureRound(sp, v.amt, v.n));
   try{ const ls = await sb.from("live_state").select("sponsor,amount,qty").eq("id",1).maybeSingle();
     if(ls.data){ liveSponsor = ls.data.sponsor; if(isBonus(liveSponsor)) ensureRound(liveSponsor, ls.data.amount, ls.data.qty); } }catch(e){}
+  pruneBonus(new Set(data.map(d=>d.sponsor)));
   const ids = new Set(data.map(d=>d.id));
   if(draws.some(d=>!ids.has(d.id)) || queue.some(d=>!ids.has(d.id))){
     draws = draws.filter(d=>ids.has(d.id));
@@ -723,6 +732,8 @@ if(!DEMO) sb.channel("draws-live")
   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"live_state"},payload=>{
     liveSponsor = payload.new && payload.new.sponsor;
     if(isBonus(liveSponsor)) ensureRound(liveSponsor, payload.new.amount, payload.new.qty);
+    pruneBonus(new Set(draws.concat(queue).map(d=>d.sponsor)));
+    if($("prizes").classList.contains("show")) renderPrizes();
     if(!animating && !IS_HOST) idle();
   })
   .subscribe(st=>{
@@ -765,12 +776,32 @@ function renderSelect(){
     const wh = document.createElement("span"); wh.className = "wh"; wh.textContent = whoOf(r.sponsor);
     const sm = document.createElement("small"); sm.textContent = done.has(r.sponsor) ? "✔ 已抽" : `${money(r.sponsor, r.amounts[0])} × ${r.amounts.length} 名` + (r.grand ? "・最後壓軸" : r.bonus ? "・全員有機會" : "");
     b.append(pz, wh, sm);
+    if(r.bonus && !done.has(r.sponsor)){
+      const del = document.createElement("span"); del.className = "del"; del.setAttribute("role","button"); del.textContent = "✕ 刪除";
+      del.onclick = ev => { ev.stopPropagation(); deleteBonus(r.sponsor, del); };
+      b.appendChild(del);
+    }
     b.disabled = done.has(r.sponsor);
     b.onclick = () => { selectRound(i); try{ window.scrollTo({top:0, behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); } };
     box.appendChild(b);
   });
   if(selIdx < 0 || done.has(ROUNDS[selIdx]?.sponsor)){ const nx = nextRound(); selIdx = nx ? ROUNDS.indexOf(nx) : -1; }
   selectRound(selIdx);
+}
+let armDel = {s:null,t:0};
+function deleteBonus(sponsor, el){
+  if(animating) return;
+  if(armDel.s!==sponsor || Date.now()-armDel.t>3000){ armDel={s:sponsor,t:Date.now()}; el.textContent = "再按一次確認刪除"; el.classList.add("arm");
+    $("msg").textContent = `再按一次「刪除」確認移除「${sponsor}」（3 秒內）`; return; }
+  armDel={s:null,t:0};
+  const i = ROUNDS.findIndex(r=>r.sponsor===sponsor); if(i<0) return;
+  const wasSel = ROUNDS[selIdx] && ROUNDS[selIdx].sponsor===sponsor;
+  const keep = !wasSel && ROUNDS[selIdx] ? ROUNDS[selIdx].sponsor : null;
+  ROUNDS.splice(i,1);
+  selIdx = keep ? ROUNDS.findIndex(r=>r.sponsor===keep) : -1;
+  if(wasSel) liveSponsor = null;
+  renderSelect(); if(typeof renderPrizes==="function") renderPrizes();
+  $("msg").textContent = `已刪除「${sponsor}」`;
 }
 $("btnBonus").onclick = () => {
   const amt = parseInt($("bAmt").value,10), qty = parseInt($("bQty").value,10), who = $("bWho").value.trim();
