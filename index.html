@@ -227,7 +227,7 @@
 <div id="demo" style="display:none;margin:18px 22px 0;padding:12px;border:1px dashed #FFD400;background:rgba(10,26,70,.75)">
   <div style="font-size:13px;color:#FFD400;margin-bottom:8px">測試模式：只在這支手機上模擬，不會寫入正式資料</div>
   <div style="display:flex;gap:8px"><button id="demoNext" style="flex:1;padding:10px;border:0;background:#E80013;color:#fff;font-size:17px;font-weight:900;font-style:italic">模擬下一輪</button>
-  <button id="demoGrand" style="padding:10px;border:1px solid #FFD400;background:transparent;color:#FFD400;font-weight:700">直接看董事長獎</button></div>
+  <button id="demoGrand" style="padding:10px;border:1px solid #FFD400;background:transparent;color:#FFD400;font-weight:700">直接看董事長大獎</button></div>
 </div>
 <div id="host">
   <h3>主持人控制台</h3>
@@ -262,7 +262,7 @@
 <div id="pop"><div class="multi"><div class="mh"><span id="popK"></span></div><div class="mwho" id="popWho"></div><div class="cards" id="cards"></div></div></div>
 
 <div id="grand" aria-live="polite"><div class="gbar t"></div>
-  <div class="gt">董事長獎</div><div class="gwho" id="gwho"></div><div class="gamt" id="gamt">NT$ 5,000</div><div class="cd" id="gcd">3</div>
+  <div class="gt" id="gtitle">董事長大獎</div><div class="gwho" id="gwho"></div><div class="gamt" id="gamt">NT$ 5,000</div><div class="cd" id="gcd">3</div>
   <div class="gname" id="gname"></div><div class="gdept" id="gdept"></div>
 <div class="gbar b"></div></div>
 
@@ -275,7 +275,7 @@ const SPIN_MS = 5000;          // 每位抽獎人轉一次 5 秒，所有獎項�
 const ROUNDS = [
   {prize:"頭獎", sponsor:"協理", who:"柯佳男 協理", kind:"現金", amounts:[3000,3000,3000]},
   {prize:"貳獎", sponsor:"葉董事長", who:"葉豐義 董事長", kind:"禮券", amounts:[1500,1500,1500,1500]},
-  {prize:"參獎", sponsor:"蘇鴻瑜 經理", kind:"現金", amounts:[1000,1000,1000,1000]},
+  {prize:"參獎", sponsor:"蘇鴻瑜 經理", who:"蘇泓瑜 經理", kind:"現金", amounts:[1000,1000,1000,1000]},
   {prize:"參獎", sponsor:"曾俊豪 經理", kind:"現金", amounts:[1000,1000,1000,1000]},
   {prize:"參獎", sponsor:"林世強 經理", kind:"現金", amounts:[1000,1000,1000,1000]},
   {prize:"參獎", sponsor:"陳依柔 課長", kind:"禮券", amounts:[1000,1000,1000,1000]},
@@ -292,7 +292,7 @@ const ROUNDS = [
   {prize:"廠商贊助獎", sponsor:"東培 陳奕偉 執行副總", who:"東培 陳奕瑋 執行副總", kind:"禮券", amounts:[1000,1000,1000]},
   {prize:"廠商贊助獎", sponsor:"大復 楊博淵 總經理", kind:"禮券", amounts:[1000,1000,1000]},
   {prize:"廠商贊助獎", sponsor:"久鐵 魏士傑 總經理", kind:"禮券", amounts:[1000,1000,1000]},
-  {prize:"董事長獎", sponsor:GRAND, who:"柯俊斌 董事長", kind:"現金", amounts:[5000], grand:true},
+  {prize:"董事長大獎", sponsor:GRAND, who:"柯俊斌 董事長", kind:"禮券", amounts:[5000], grand:true},
 ];
 const BONUS = "加碼獎";
 const isBonus = s => typeof s === "string" && s.startsWith(BONUS);
@@ -492,7 +492,7 @@ $("snd").onclick = () => {
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 // 董事長大獎：全螢幕倒數 3、2、1 → 轉盤 5 秒 → 全螢幕公布
 async function grandShow(d){
-  const g = $("grand"), cd = $("gcd"); $("gamt").textContent = money(d.sponsor, d.amount); $("gwho").textContent = `抽獎人：${whoOf(d.sponsor)}`;
+  const g = $("grand"), cd = $("gcd"); $("gamt").textContent = money(d.sponsor, d.amount); $("gwho").textContent = `抽獎人：${whoOf(d.sponsor)}`; $("gtitle").textContent = prizeTitle(d.sponsor);
   $("gname").style.display = "none"; $("gdept").style.display = "none"; cd.style.display = "block";
   g.classList.add("show");
   for(const n of [3,2,1]){ sfx.beep(); cd.textContent = n; cd.classList.remove("tick"); void cd.offsetWidth; cd.classList.add("tick"); await sleep(1000); }
