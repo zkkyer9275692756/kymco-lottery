@@ -65,6 +65,30 @@
   .pr.cur .st{background:var(--red);border-color:#fff;color:#fff}
   .pr.cur{background:rgba(28,63,140,.45);border-radius:6px;padding:6px 6px;box-shadow:inset 0 0 0 1px rgba(255,212,0,.8)}
   @keyframes nudge{50%{transform:scale(1.07)}}
+  /* 獎項一覽 S3 黑曜・銀色卡組 */
+
+.pr{background:linear-gradient(180deg,#FFFFFF 0%,#E6EAF0 42%,#C3CAD6 50%,#DDE2EA 78%,#F1F3F7 100%);border-radius:8px;margin:6px 0;padding:8px 10px;
+ box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(90,100,120,.35),0 2px 5px rgba(0,0,0,.35);text-shadow:none}
+.pr .w,.pr .m{color:#14224A;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.pr .cash{background:none;box-shadow:none;padding:0;color:#D0001B;font-size:14px}
+.pr .st{color:#14224A;border:1px solid #8E97A8;background:rgba(255,255,255,.65);text-shadow:none}
+#prizes .pr.cur{background:linear-gradient(180deg,#FFFFFF 0%,#F3F5F8 42%,#D6DCE5 50%,#ECEFF4 100%);padding:8px 10px;border-radius:8px;box-shadow:inset 0 1px 0 #fff,0 0 0 2px #FFD400,0 0 14px rgba(255,212,0,.6)}
+.pr.cur .st{background:#E80013;color:#fff;border-color:#E80013}
+.pr.done{opacity:.55}
+.pg h4{color:#FFD400;background:linear-gradient(180deg,#FFF3B0 0%,#FFD400 45%,#D9A400 55%,#FFE45C 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+ text-shadow:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6));border-bottom:none;margin:14px 0 2px;padding-bottom:0}
+.pg h4 small{-webkit-text-fill-color:#FFD400;color:#FFD400}
+.pg h4 .cash{-webkit-text-fill-color:#D0001B;color:#D0001B}
+#prizes .sheet{text-shadow:0 1px 2px rgba(0,0,0,.7);
+ background:radial-gradient(100% 40% at 50% 0,rgba(255,255,255,.08),rgba(255,255,255,0) 70%),linear-gradient(180deg,#232833 0,#12151C 100%);
+ border-top:3px solid #FFD400;box-shadow:0 -10px 30px rgba(0,0,0,.45)}
+ .pr{margin:0;border-radius:0;box-shadow:inset 0 -1px 0 rgba(90,100,120,.4);background:linear-gradient(180deg,#F7F8FA 0%,#DCE1E8 100%)}
+ .pg h4+.pr{border-radius:10px 10px 0 0;background:linear-gradient(180deg,#FFFFFF 0%,#E3E7EE 100%)}
+ .pg .pr:last-child{border-radius:0 0 10px 10px;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+ .pg h4+.pr:last-child{border-radius:10px}
+ .pg h4{border-left:4px solid #FFD400;padding-left:8px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.8));margin-bottom:6px}
+ #prizes .pr.cur{border-radius:0;padding:8px 10px;background:linear-gradient(180deg,#FFFBE6 0%,#F3E7B5 100%);box-shadow:inset 0 0 0 2px #FFD400}
+ #prizes .pg h4+.pr.cur{border-radius:10px 10px 0 0} #prizes .pg .pr.cur:last-child{border-radius:0 0 10px 10px} #prizes .pg h4+.pr.cur:last-child{border-radius:10px}
 
   /* 獎項名牌 */
   .now{margin:18px 22px 10px;padding:10px 0 12px;position:relative;transform:skewX(-10deg);text-align:center;
