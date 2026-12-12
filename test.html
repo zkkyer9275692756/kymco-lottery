@@ -291,10 +291,6 @@
   <div id="msg"></div>
 </div>
 
-<section>
-  <h2>中獎名單 <small id="progress"></small></h2>
-  <div id="list"></div>
-</section>
 </main>
 
 <button id="snd" class="off" type="button">🔇 點我開聲音</button>
@@ -693,7 +689,8 @@ function renderList(){
     if(!g){ g = {sponsor:d.sponsor, items:[]}; groups.push(g); }
     g.items.unshift(d);
   });
-  const list = $("list"); list.textContent = "";
+  const list = $("list");
+  if(list){ list.textContent = "";
   if(!groups.length){ const e = document.createElement("div"); e.className = "empty"; e.textContent = "還沒開獎，主持人按下抽獎後名單會出現在這裡。"; list.appendChild(e); }
   groups.forEach(g=>{
     const box = document.createElement("div"); box.className = "round" + (g.sponsor===GRAND ? " grand" : "");
@@ -710,7 +707,8 @@ function renderList(){
     });
     list.appendChild(box);
   });
-  $("progress").textContent = `已開 ${new Set(draws.map(d=>d.sponsor)).size}／${ROUNDS.length} 輪，共 ${draws.length} 個獎`;
+  }
+  if($("progress")) $("progress").textContent = `已開 ${new Set(draws.map(d=>d.sponsor)).size}／${ROUNDS.length} 輪，共 ${draws.length} 個獎`;
   if(IS_HOST || DEMO) renderSelect();
   if($("prizes").classList.contains("show")) renderPrizes();
   if($("people").classList.contains("show")) renderPeople();
