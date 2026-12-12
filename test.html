@@ -32,11 +32,22 @@
   #snd{position:fixed;right:14px;bottom:16px;z-index:30;padding:10px 14px;border-radius:999px;border:2px solid var(--silver);
     background:rgba(10,26,70,.9);color:#fff;font-size:14px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.35);cursor:pointer}
   #snd.off{background:var(--red);animation:nudge 1.6s ease-in-out infinite}
+  #btnPeople{position:fixed;left:14px;bottom:68px;z-index:30;padding:10px 14px;border-radius:999px;border:2px solid var(--silver);
+    background:linear-gradient(180deg,#1C3F8C,#0E2357);color:#fff;font-size:15px;font-weight:900;font-style:italic;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+  #peopleQ{width:100%;box-sizing:border-box;margin:2px 0 10px;padding:9px 12px;border-radius:10px;border:1px solid #8E97A8;background:#F4F6F9;color:#14224A;font-size:15px}
+  .chips{display:flex;gap:8px;margin-bottom:6px}
+  .chips button{flex:1;padding:7px 4px;border-radius:999px;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-size:13px;font-weight:700}
+  .chips button.on{background:linear-gradient(180deg,#FFE45C,#D9A400);border-color:#FFD400;color:#14224A}
+  .pr .w small{display:block;font-size:11px;font-weight:400;color:#56607A}
+  .pr .m.wins{display:flex;flex-direction:column;align-items:flex-end;gap:2px;white-space:normal;text-align:right}
+  .pr .m.wins span.pz{font-size:12px;color:#14224A;font-weight:700}
+  .pr .st.wait{color:#56607A}
+  .pr.me{box-shadow:inset 0 0 0 2px #FFD400}
   #btnPrizes{position:fixed;left:14px;bottom:16px;z-index:30;padding:10px 14px;border-radius:999px;border:2px solid var(--silver);
     background:rgba(10,26,70,.92);color:#fff;font-size:14px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.35);cursor:pointer}
-  #prizes{position:fixed;inset:0;z-index:40;display:none;background:rgba(5,14,40,.65);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-  #prizes.show{display:block}
-  #prizes .sheet{position:absolute;left:0;right:0;bottom:0;max-height:86vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 18px 28px;
+  .dlg{position:fixed;inset:0;z-index:40;display:none;background:rgba(5,14,40,.65);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .dlg.show{display:block}
+  .dlg .sheet{position:absolute;left:0;right:0;bottom:0;max-height:86vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 18px 28px;
     animation:up .3s ease-out;color:#fff;text-shadow:0 1px 2px rgba(20,28,45,.75);
     /* 銀色金屬拉絲質感 */
     background:
@@ -45,11 +56,11 @@
       linear-gradient(165deg,#9FA8B6 0%,#8790A0 30%,#717B8C 62%,#596273 100%);
     border-top:3px solid #F4F6F9;box-shadow:0 -1px 0 #8A93A5,0 -10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.6)}
   @keyframes up{from{transform:translateY(40%);opacity:.4}to{transform:none;opacity:1}}
-  #prizes .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-  #prizes .top b{font-size:20px;font-weight:900;font-style:italic}
-  #prizes .top b{color:#fff}
-  #prizes .top button{background:rgba(255,255,255,.18);border:1px solid #fff;color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;text-shadow:inherit}
-  #prizes .sum{font-size:13px;color:#fff;margin-bottom:12px;line-height:1.9}
+  .dlg .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .dlg .top b{font-size:20px;font-weight:900;font-style:italic}
+  .dlg .top b{color:#fff}
+  .dlg .top button{background:rgba(255,255,255,.18);border:1px solid #fff;color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;text-shadow:inherit}
+  .dlg .sum{font-size:13px;color:#fff;margin-bottom:12px;line-height:1.9}
   .cash{display:inline-block;background:linear-gradient(180deg,#fff,#EEF0F4);color:#D0001B;font-weight:900;font-style:normal;
     padding:0 7px;border-radius:4px;text-shadow:none;box-shadow:0 1px 2px rgba(0,0,0,.25),inset 0 0 0 1px rgba(208,0,27,.25)}
   .pg{margin-bottom:12px}
@@ -72,14 +83,14 @@
 .pr .w,.pr .m{color:#14224A;text-shadow:0 1px 0 rgba(255,255,255,.8)}
 .pr .cash{background:none;box-shadow:none;padding:0;color:#D0001B;font-size:14px}
 .pr .st{color:#14224A;border:1px solid #8E97A8;background:rgba(255,255,255,.65);text-shadow:none}
-#prizes .pr.cur{background:linear-gradient(180deg,#FFFFFF 0%,#F3F5F8 42%,#D6DCE5 50%,#ECEFF4 100%);padding:8px 10px;border-radius:8px;box-shadow:inset 0 1px 0 #fff,0 0 0 2px #FFD400,0 0 14px rgba(255,212,0,.6)}
+.dlg .pr.cur{background:linear-gradient(180deg,#FFFFFF 0%,#F3F5F8 42%,#D6DCE5 50%,#ECEFF4 100%);padding:8px 10px;border-radius:8px;box-shadow:inset 0 1px 0 #fff,0 0 0 2px #FFD400,0 0 14px rgba(255,212,0,.6)}
 .pr.cur .st{background:#E80013;color:#fff;border-color:#E80013}
 .pr.done{opacity:.55}
 .pg h4{color:#FFD400;background:linear-gradient(180deg,#FFF3B0 0%,#FFD400 45%,#D9A400 55%,#FFE45C 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
  text-shadow:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6));border-bottom:none;margin:14px 0 2px;padding-bottom:0}
 .pg h4 small{-webkit-text-fill-color:#FFD400;color:#FFD400}
 .pg h4 .cash{-webkit-text-fill-color:#D0001B;color:#D0001B}
-#prizes .sheet{text-shadow:0 1px 2px rgba(0,0,0,.7);
+.dlg .sheet{text-shadow:0 1px 2px rgba(0,0,0,.7);
  background:radial-gradient(100% 40% at 50% 0,rgba(255,255,255,.08),rgba(255,255,255,0) 70%),linear-gradient(180deg,#232833 0,#12151C 100%);
  border-top:3px solid #FFD400;box-shadow:0 -10px 30px rgba(0,0,0,.45)}
  .pr{margin:0;border-radius:0;box-shadow:inset 0 -1px 0 rgba(90,100,120,.4);background:linear-gradient(180deg,#F7F8FA 0%,#DCE1E8 100%)}
@@ -87,8 +98,8 @@
  .pg .pr:last-child{border-radius:0 0 10px 10px;box-shadow:0 3px 8px rgba(0,0,0,.5)}
  .pg h4+.pr:last-child{border-radius:10px}
  .pg h4{border-left:4px solid #FFD400;padding-left:8px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.8));margin-bottom:6px}
- #prizes .pr.cur{border-radius:0;padding:8px 10px;background:linear-gradient(180deg,#FFFBE6 0%,#F3E7B5 100%);box-shadow:inset 0 0 0 2px #FFD400}
- #prizes .pg h4+.pr.cur{border-radius:10px 10px 0 0} #prizes .pg .pr.cur:last-child{border-radius:0 0 10px 10px} #prizes .pg h4+.pr.cur:last-child{border-radius:10px}
+ .dlg .pr.cur{border-radius:0;padding:8px 10px;background:linear-gradient(180deg,#FFFBE6 0%,#F3E7B5 100%);box-shadow:inset 0 0 0 2px #FFD400}
+ .dlg .pg h4+.pr.cur{border-radius:10px 10px 0 0} .dlg .pg .pr.cur:last-child{border-radius:0 0 10px 10px} .dlg .pg h4+.pr.cur:last-child{border-radius:10px}
 
   /* 獎項名牌 */
   .now{margin:18px 22px 10px;padding:10px 0 12px;position:relative;transform:skewX(-10deg);text-align:center;
@@ -288,7 +299,15 @@
 
 <button id="snd" class="off" type="button">🔇 點我開聲音</button>
 <button id="btnPrizes" type="button">🎁 獎項一覽</button>
-<div id="prizes" role="dialog" aria-label="獎項一覽"><div class="sheet">
+<button id="btnPeople" type="button">👥 抽獎人員</button>
+<div id="people" class="dlg" role="dialog" aria-label="參與抽獎人員一覽"><div class="sheet">
+  <div class="top"><b>👥 參與抽獎人員一覽</b><button type="button" id="peopleClose">關閉 ✕</button></div>
+  <div class="sum" id="peopleSum"></div>
+  <input id="peopleQ" type="search" placeholder="🔍 搜尋姓名或部門" autocomplete="off">
+  <div class="chips" id="peopleTabs"><button type="button" data-f="all">全部</button><button type="button" data-f="won">已中獎</button><button type="button" data-f="wait">尚未中獎</button></div>
+  <div id="peopleList"></div>
+</div></div>
+<div id="prizes" class="dlg" role="dialog" aria-label="獎項一覽"><div class="sheet">
   <div class="top"><b>🎁 獎項一覽</b><button type="button" id="prizesClose">關閉 ✕</button></div>
   <div class="sum" id="prizesSum"></div>
   <div id="prizesList"></div>
@@ -586,6 +605,61 @@ function renderPrizes(){
 }
 $("btnPrizes").onclick = () => { renderPrizes(); $("prizes").classList.add("show"); };
 $("prizesClose").onclick = () => $("prizes").classList.remove("show");
+let peopleF = "all";
+$("btnPeople").onclick = () => { renderPeople(); $("people").classList.add("show"); };
+$("peopleClose").onclick = () => $("people").classList.remove("show");
+$("people").onclick = e => { if(e.target.id==="people") $("people").classList.remove("show"); };
+$("peopleQ").oninput = () => renderPeople();
+$("peopleTabs").onclick = e => { const f = e.target.dataset && e.target.dataset.f; if(f){ peopleF = f; renderPeople(); } };
+function renderPeople(){
+  const shown = draws;   // 只算已在轉盤開出的，避免動畫前劇透
+  const wins = new Map();
+  shown.slice().sort((a,b)=>a.id-b.id).forEach(d=>{ if(!wins.has(d.participant_id)) wins.set(d.participant_id, []); wins.get(d.participant_id).push(d); });
+  const all = [...people.values()];
+  const won = all.filter(p=>wins.has(p.id)), wait = all.filter(p=>!wins.has(p.id));
+  const totalPrize = ROUNDS.reduce((a,r)=>a+r.amounts.length,0);
+  const sum = $("peopleSum"); sum.textContent = "";
+  const em = t => { const x = document.createElement("span"); x.className = "cash"; x.textContent = t; return x; };
+  sum.append(`共 ${all.length} 人參加抽獎・已開出 ${shown.length}／${totalPrize} 個獎`, document.createElement("br"),
+    "已中獎 ", em(`${won.length} 人`), "　尚未中獎 ", em(`${wait.length} 人`));
+  document.querySelectorAll("#peopleTabs button").forEach(b=>{
+    const f = b.dataset.f; b.classList.toggle("on", f===peopleF);
+    b.textContent = f==="all" ? `全部 ${all.length}` : f==="won" ? `已中獎 ${won.length}` : `尚未中獎 ${wait.length}`;
+  });
+  const q = $("peopleQ").value.trim();
+  const hit = p => !q || p.name.includes(q) || (p.dept||"").includes(q);
+  const box = $("peopleList"); box.textContent = "";
+  const lastWin = p => Math.max(...wins.get(p.id).map(d=>d.id));
+  const section = (title, list, isWon) => {
+    list = list.filter(hit); if(!list.length) return;
+    const sec = document.createElement("div"); sec.className = "pg";
+    const h = document.createElement("h4"); h.textContent = title;
+    const hs = document.createElement("small"); hs.textContent = `${list.length} 人`; h.appendChild(hs); sec.appendChild(h);
+    list.forEach(p=>{
+      const row = document.createElement("div"); row.className = "pr";
+      const w = document.createElement("span"); w.className = "w"; w.textContent = p.name;
+      const dp = document.createElement("small"); dp.textContent = p.dept || ""; w.appendChild(dp);
+      row.appendChild(w);
+      if(isWon){
+        const m = document.createElement("span"); m.className = "m wins";
+        wins.get(p.id).forEach(d=>{
+          const line = document.createElement("span");
+          const pz = document.createElement("span"); pz.className = "pz"; pz.textContent = `${prizeTitle(d.sponsor)}・${(p=>p.length>2?p[1]:p[0])(whoOf(d.sponsor).split(" "))} `;
+          const c = document.createElement("span"); c.className = "cash"; c.textContent = money(d.sponsor, d.amount);
+          line.append(pz, c); m.appendChild(line);
+        });
+        row.appendChild(m);
+      } else {
+        const st = document.createElement("span"); st.className = "st wait"; st.textContent = "尚未中獎"; row.appendChild(st);
+      }
+      sec.appendChild(row);
+    });
+    box.appendChild(sec);
+  };
+  if(peopleF!=="wait") section("🏆 已中獎", won.slice().sort((a,b)=>lastWin(b)-lastWin(a)), true);
+  if(peopleF!=="won") section("⏳ 尚未中獎", wait, false);
+  if(!box.childNodes.length){ const e = document.createElement("div"); e.className = "sum"; e.textContent = q ? `找不到「${q}」` : (peopleF==="won" ? "還沒有人中獎" : "大家都中獎了！🎉"); box.appendChild(e); }
+}
 $("prizes").onclick = e => { if(e.target === $("prizes")) $("prizes").classList.remove("show"); };
 function coins(n){
   for(let i=0;i<n;i++){
@@ -639,6 +713,7 @@ function renderList(){
   $("progress").textContent = `已開 ${new Set(draws.map(d=>d.sponsor)).size}／${ROUNDS.length} 輪，共 ${draws.length} 個獎`;
   if(IS_HOST || DEMO) renderSelect();
   if($("prizes").classList.contains("show")) renderPrizes();
+  if($("people").classList.contains("show")) renderPeople();
 }
 let lastNow = "";
 function setNow(round, d){
@@ -700,7 +775,7 @@ async function loadAll(animateNew){
 async function runQueue(){
   if(animating || !queue.length) return;
   animating = true; if(IS_HOST || DEMO) $("btnDraw").disabled = true;
-  $("win").classList.remove("go"); $("prizes").classList.remove("show");
+  $("win").classList.remove("go"); $("prizes").classList.remove("show"); $("people").classList.remove("show");
   try{ window.scrollTo({top:0, behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); }   // 開抽時捲回轉盤
   while(queue.length){
     const sponsor = queue[0].sponsor;
