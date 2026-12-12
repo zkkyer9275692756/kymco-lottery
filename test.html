@@ -308,14 +308,14 @@ const GRAND = "董事長";
 const SPIN_MS = 5000;          // 每位抽獎人轉一次 5 秒，所有獎項一次開出
 // prize = 獎項名稱、sponsor = 抽獎人（依「最新獎項.jpg」）；董事長獎最後壓軸
 const ROUNDS = [
-  {prize:"頭獎", sponsor:"協理", who:"柯佳男 協理", kind:"現金", amounts:[3000,3000,3000]},
-  {prize:"貳獎", sponsor:"葉董事長", who:"葉豐義 董事長", kind:"禮券", amounts:[1500,1500,1500,1500]},
-  {prize:"參獎", sponsor:"蘇鴻瑜 經理", who:"蘇泓瑜 經理", kind:"現金", amounts:[1000,1000,1000,1000]},
-  {prize:"參獎", sponsor:"曾俊豪 經理", kind:"現金", amounts:[1000,1000,1000,1000]},
-  {prize:"參獎", sponsor:"林世強 經理", kind:"現金", amounts:[1000,1000,1000,1000]},
-  {prize:"參獎", sponsor:"陳依柔 課長", kind:"禮券", amounts:[1000,1000,1000,1000]},
-  {prize:"協力會特別獎", sponsor:"協力會會長", who:"協力會 鄭會長", kind:"禮券", amounts:[1500,1500,1500,1500]},
-  {prize:"精英會特別獎", sponsor:"精英會會長", who:"精英會 陳會長", kind:"禮券", amounts:[1500,1500,1500,1500]},
+  {prize:"頭獎", sponsor:"協理", who:"管理中心 柯佳男 協理", kind:"現金", amounts:[3000,3000,3000]},
+  {prize:"貳獎", sponsor:"葉董事長", who:"開發工業 葉豐義 董事長", kind:"禮券", amounts:[1500,1500,1500,1500]},
+  {prize:"參獎", sponsor:"蘇鴻瑜 經理", who:"資材部 蘇泓瑜 經理", kind:"現金", amounts:[1000,1000,1000,1000]},
+  {prize:"參獎", sponsor:"曾俊豪 經理", who:"財務部 曾俊豪 經理", kind:"現金", amounts:[1000,1000,1000,1000]},
+  {prize:"參獎", sponsor:"林世強 經理", who:"企管部 林世強 經理", kind:"現金", amounts:[1000,1000,1000,1000]},
+  {prize:"參獎", sponsor:"陳依柔 課長", who:"資訊部 陳依柔 課長", kind:"禮券", amounts:[1000,1000,1000,1000]},
+  {prize:"協力會特別獎", sponsor:"協力會會長", who:"協力會 鄭明祥 會長", kind:"禮券", amounts:[1500,1500,1500,1500]},
+  {prize:"精英會特別獎", sponsor:"精英會會長", who:"精英會 陳奕瑋 會長", kind:"禮券", amounts:[1500,1500,1500,1500]},
   {prize:"廠商贊助獎", sponsor:"富敬 鄭明祥 董事長", kind:"禮券", amounts:[1000,1000,1000]},
   {prize:"廠商贊助獎", sponsor:"華洋 余南賢 董事長", kind:"禮券", amounts:[1000,1000,1000]},
   {prize:"廠商贊助獎", sponsor:"中端 簡志翰 總經理", kind:"禮券", amounts:[1000,1000,1000]},
@@ -325,7 +325,7 @@ const ROUNDS = [
   {prize:"廠商贊助獎", sponsor:"俐準 林泰良 董事長", kind:"禮券", amounts:[1000,1000,1000]},
   {prize:"廠商贊助獎", sponsor:"興炳 黃義傑 總經理", kind:"禮券", amounts:[1000,1000,1000]},
   {prize:"廠商贊助獎", sponsor:"東培 陳奕偉 執行副總", who:"東培 陳奕瑋 執行副總", kind:"禮券", amounts:[1000,1000,1000]},
-  {prize:"廠商贊助獎", sponsor:"大復 楊博淵 總經理", kind:"禮券", amounts:[1000,1000,1000]},
+  {prize:"廠商贊助獎", sponsor:"大復 楊博淵 總經理", who:"龍志 楊志龍 總經理", kind:"禮券", amounts:[1000,1000,1000]},
   {prize:"廠商贊助獎", sponsor:"久鐵 魏士傑 總經理", kind:"禮券", amounts:[1000,1000,1000]},
   {prize:"董事長大獎", sponsor:GRAND, who:"柯俊斌 董事長", kind:"禮券", amounts:[5000], grand:true},
 ];
@@ -750,7 +750,7 @@ function selectRound(i){
   selIdx = i; const r = ROUNDS[i];
   document.querySelectorAll(".opt").forEach(b=>b.classList.toggle("sel", +b.dataset.i===i));
   $("btnDraw").textContent = r ? `開始抽獎：${fullTitle(r.sponsor)}` : "全部抽完了";
-  if(!animating && r){ setNow(r); $("winLabel").textContent = `${prizeTitle(r.sponsor)}・${whoOf(r.sponsor).split(" ")[0]}`; $("winName").textContent = "開始抽獎"; $("win").classList.add("go"); }
+  if(!animating && r){ setNow(r); $("winLabel").textContent = `${prizeTitle(r.sponsor)}・${(p=>p.length>2?p[1]:p[0])(whoOf(r.sponsor).split(" "))}`; $("winName").textContent = "開始抽獎"; $("win").classList.add("go"); }
   if(!r) $("win").classList.remove("go");
   if(IS_HOST && r && r.sponsor !== liveSponsor) pushLive(r);
 }
