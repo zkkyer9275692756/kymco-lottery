@@ -577,8 +577,7 @@ function renderPrizes(){
     total += amt; cnt += n;
     const sec = document.createElement("div"); sec.className = "pg";
     const h = document.createElement("h4"); h.textContent = g.prize;
-    const hs = document.createElement("small"); hs.textContent = `共 ${n} 名・`;
-    const hc = document.createElement("span"); hc.className = "cash"; hc.textContent = `NT$ ${amt.toLocaleString()}`; hs.appendChild(hc); h.appendChild(hs); sec.appendChild(h);
+    const hs = document.createElement("small"); hs.textContent = `共 ${n} 名`; h.appendChild(hs); sec.appendChild(h);
     g.rounds.forEach(r=>{
       const isDone = done.has(r.sponsor), isNow = !isDone && r.sponsor===cur;
       if(!isDone) left += r.amounts.length;
