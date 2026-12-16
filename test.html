@@ -593,10 +593,8 @@ function renderPrizes(){
     box.appendChild(sec);
   });
   $("prizesSum").textContent = "";
-  const a = document.createElement("span"); a.textContent = `全部 ${cnt} 個獎、總獎金 `;
-  const b = document.createElement("em"); b.className = "cash"; b.textContent = `NT$ ${total.toLocaleString()}`;
-  const c = document.createElement("span"); c.textContent = `｜還有 ${left} 個獎未開`;
-  $("prizesSum").append(a, b, c);
+  const a = document.createElement("span"); a.textContent = `全部 ${cnt} 個獎｜還有 ${left} 個獎未開`;
+  $("prizesSum").append(a);
 }
 $("btnPrizes").onclick = () => { renderPrizes(); $("prizes").classList.add("show"); };
 $("prizesClose").onclick = () => $("prizes").classList.remove("show");
@@ -680,7 +678,11 @@ function confetti(n){
 }
 
 /* ---------- 名單 ---------- */
-function nextRound(){ const done = new Set(draws.map(d=>d.sponsor)); return ROUNDS.find(r=>!r.bonus && !done.has(r.sponsor)); }
+// 主持人抽獎順序：廠商贊助獎 → 協力會 → 精英會 → 貳獎 → 加碼獎 → 頭獎 → 董事長大獎
+const ORDER_RANK = {"廠商贊助獎":0, "協力會特別獎":1, "精英會特別獎":2, "貳獎":3, "頭獎":5};
+const rankOf = r => r.grand ? 6 : r.bonus ? 4 : (ORDER_RANK[r.prize] ?? 3.5);
+const hostOrder = () => ROUNDS.map((r,i)=>i).sort((a,b)=> rankOf(ROUNDS[a]) - rankOf(ROUNDS[b]) || a - b);
+function nextRound(){ const done = new Set(draws.map(d=>d.sponsor)); const i = hostOrder().find(i=>!ROUNDS[i].bonus && !done.has(ROUNDS[i].sponsor)); return i === undefined ? undefined : ROUNDS[i]; }
 function renderList(){
   const groups = [];
   draws.slice().sort((a,b)=>b.id-a.id).forEach(d=>{
@@ -841,7 +843,7 @@ $("win").onclick = () => { if((IS_HOST || DEMO) && !animating && $("win").classL
 function renderSelect(){
   const box = $("sel"), done = new Set(draws.concat(queue).map(d=>d.sponsor));
   box.textContent = "";
-  ROUNDS.forEach((r,i)=>{
+  hostOrder().forEach(i=>{ const r = ROUNDS[i];
     const b = document.createElement("button"); b.type = "button"; b.dataset.i = i;
     b.className = "opt" + (r.grand ? " grand" : "") + (r.bonus ? " bonus" : "") + (done.has(r.sponsor) ? " done" : "");
     const pz = document.createElement("b"); pz.className = "pz"; pz.textContent = prizeTitle(r.sponsor);
