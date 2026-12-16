@@ -196,7 +196,10 @@
   #grand > *{position:relative}
   #grand .gt{font-size:26px;font-weight:900;font-style:italic;letter-spacing:.2em;color:var(--gold)}
   #grand .gwho{font-size:16px;color:#DDE2EA;margin-top:2px}
-  #grand .gamt{font-size:20px;font-weight:900;font-style:italic;color:#fff;margin-top:4px}
+  #grand .gamt{font-size:20px;font-weight:900;font-style:italic;color:#fff;margin-top:4px;padding:0 .3em}
+  /* 斜體＋漸層字：左右留白，避免最後一個字的斜出部分被切掉 */
+  #grand .gname,#grand .cd,#grand .gt{padding:0 .25em}
+  .pg h4{padding-right:.2em}
   #grand .cd{font-size:min(55vw,300px);font-weight:900;font-style:italic;line-height:1;margin:10px 0;
     background:linear-gradient(180deg,#fff 0%,#fff 40%,#C3CAD6 65%,#8D96A8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
     filter:drop-shadow(0 6px 0 rgba(0,0,0,.35)) drop-shadow(0 0 30px rgba(180,200,255,.6))}
