@@ -160,6 +160,28 @@
   #pop{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:28px;background:rgba(10,22,58,.6);
     -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);z-index:10}
   #pop.show{display:flex}
+  /* 中獎恭喜字樣：交叉格旗徽章＋銀色橫幅 */
+  .cg{position:relative;display:inline-block;margin:58px 0 14px;padding:0 10px;animation:cgIn .55s cubic-bezier(.2,1.4,.4,1) both}
+  .cg .em{position:absolute;left:50%;top:-66px;width:170px;height:90px;transform:translateX(-50%)}
+  .cg .em .fl{position:absolute;top:0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+  .cg .em .fl.l{left:8px;transform-origin:20% 95%;--r:-32deg;--s:-1;animation:cgWave 1.1s ease-in-out infinite alternate}
+  .cg .em .fl.r{right:8px;transform-origin:20% 95%;--r:32deg;--s:1;animation:cgWave 1.1s ease-in-out .15s infinite alternate}
+  @keyframes cgWave{from{transform:rotate(var(--r)) scaleX(var(--s))}to{transform:rotate(calc(var(--r) + (var(--s) * -8deg))) scaleX(var(--s))}}
+  @keyframes cgIn{from{opacity:0;transform:translateY(-30px) scale(.8)}to{opacity:1;transform:none}}
+  .cg .plate{position:relative;z-index:1;padding:10px 26px 12px;transform:skewX(-10deg);
+    background:linear-gradient(180deg,#FFFFFF 0%,#E9EDF3 40%,#B9C1CE 52%,#DDE2EA 75%,#F4F6F9 100%);
+    border:2px solid #8D96A8;box-shadow:inset 0 0 0 3px #F4F6F9,inset 0 0 0 4px #E80013,0 10px 22px rgba(0,0,0,.5)}
+  .cg .plate:before,.cg .plate:after{content:"";position:absolute;top:50%;width:70px;height:26px;margin-top:-13px;
+    background:repeating-linear-gradient(180deg,#DDE2EA 0 3px,transparent 3px 7px);opacity:.85}
+  .cg .plate:before{right:100%;margin-right:6px;-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000)}
+  .cg .plate:after{left:100%;margin-left:6px;-webkit-mask:linear-gradient(270deg,transparent,#000);mask:linear-gradient(270deg,transparent,#000)}
+  .cg b{display:block;transform:skewX(10deg);font-size:46px;font-weight:900;font-style:italic;letter-spacing:.06em;line-height:1.1;padding:0 .2em;
+    background:linear-gradient(180deg,#FF3B4A 0%,#E80013 55%,#A30014 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 0 #fff) drop-shadow(0 3px 0 #1C3F8C)}
+  .cg span{display:block;transform:skewX(10deg);margin-top:2px;font-size:14px;font-weight:900;font-style:italic;letter-spacing:.24em;color:#1C3F8C;padding:0 .2em}
+  .cg .ckb{height:7px;margin:8px -26px -12px;background:conic-gradient(#fff 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/8px 8px}
+  @media (prefers-reduced-motion:reduce){.cg,.cg .em .fl{animation:none!important} .cg .em .fl.l{transform:rotate(-32deg) scaleX(-1)} .cg .em .fl.r{transform:rotate(32deg)}}
+
   .multi{width:min(100%,440px);text-align:center;max-height:92vh;overflow-y:auto;padding:6px 4px}
   .multi .mh{display:inline-block;max-width:100%;margin-bottom:12px;padding:6px 20px;transform:skewX(-10deg);background:var(--red);border:2px solid var(--silver);
     font-size:20px;font-weight:900;font-style:italic;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.35)}
@@ -331,7 +353,35 @@
   <div id="prizesList"></div>
 </div></div>
 
-<div id="pop"><div class="multi"><div class="mh"><span id="popK"></span></div><div class="mwho" id="popWho"></div><div class="cards" id="cards"></div></div></div>
+<div id="pop"><div class="multi"><div class="cg" aria-hidden="true"><div class="em"><svg class="fl l" viewBox="0 0 90 100" width="80" height="88">
+<defs>
+ <pattern id="ckcgl" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="skewY(-6)">
+  <rect width="16" height="16" fill="#fff"/><rect width="8" height="8" fill="#111"/><rect x="8" y="8" width="8" height="8" fill="#111"/></pattern>
+ <linearGradient id="shcgl" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".28" stop-color="#fff" stop-opacity=".28"/>
+  <stop offset=".5" stop-color="#000" stop-opacity=".32"/><stop offset=".75" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+ <linearGradient id="plcgl" x1="0" x2="1"><stop offset="0" stop-color="#6E7890"/><stop offset=".45" stop-color="#FFFFFF"/><stop offset="1" stop-color="#7D879A"/></linearGradient>
+ <radialGradient id="fncgl" cx=".35" cy=".35"><stop offset="0" stop-color="#FFF6C2"/><stop offset=".6" stop-color="#FFD400"/><stop offset="1" stop-color="#A87400"/></radialGradient>
+ <clipPath id="cpcgl"><path d="M14,10 C30,2 46,18 62,10 C70,6 78,4 86,8 L86,52 C78,48 70,50 62,54 C46,62 30,46 14,54 Z"/></clipPath>
+</defs>
+<rect x="9" y="6" width="5" height="94" rx="2.5" fill="url(#plcgl)"/>
+<circle cx="11.5" cy="6" r="5" fill="url(#fncgl)"/>
+<g clip-path="url(#cpcgl)"><rect x="0" y="0" width="90" height="70" fill="url(#ckcgl)"/><rect x="0" y="0" width="90" height="70" fill="url(#shcgl)"/></g>
+<path d="M14,10 C30,2 46,18 62,10 C70,6 78,4 86,8 L86,52 C78,48 70,50 62,54 C46,62 30,46 14,54 Z" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1"/>
+</svg><svg class="fl r" viewBox="0 0 90 100" width="80" height="88">
+<defs>
+ <pattern id="ckcgr" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="skewY(-6)">
+  <rect width="16" height="16" fill="#fff"/><rect width="8" height="8" fill="#111"/><rect x="8" y="8" width="8" height="8" fill="#111"/></pattern>
+ <linearGradient id="shcgr" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".28" stop-color="#fff" stop-opacity=".28"/>
+  <stop offset=".5" stop-color="#000" stop-opacity=".32"/><stop offset=".75" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+ <linearGradient id="plcgr" x1="0" x2="1"><stop offset="0" stop-color="#6E7890"/><stop offset=".45" stop-color="#FFFFFF"/><stop offset="1" stop-color="#7D879A"/></linearGradient>
+ <radialGradient id="fncgr" cx=".35" cy=".35"><stop offset="0" stop-color="#FFF6C2"/><stop offset=".6" stop-color="#FFD400"/><stop offset="1" stop-color="#A87400"/></radialGradient>
+ <clipPath id="cpcgr"><path d="M14,10 C30,2 46,18 62,10 C70,6 78,4 86,8 L86,52 C78,48 70,50 62,54 C46,62 30,46 14,54 Z"/></clipPath>
+</defs>
+<rect x="9" y="6" width="5" height="94" rx="2.5" fill="url(#plcgr)"/>
+<circle cx="11.5" cy="6" r="5" fill="url(#fncgr)"/>
+<g clip-path="url(#cpcgr)"><rect x="0" y="0" width="90" height="70" fill="url(#ckcgr)"/><rect x="0" y="0" width="90" height="70" fill="url(#shcgr)"/></g>
+<path d="M14,10 C30,2 46,18 62,10 C70,6 78,4 86,8 L86,52 C78,48 70,50 62,54 C46,62 30,46 14,54 Z" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1"/>
+</svg></div><div class="plate"><b>恭喜!!</b><span>CONGRATULATIONS!!</span><div class="ckb"></div></div></div><div class="mh"><span id="popK"></span></div><div class="mwho" id="popWho"></div><div class="cards" id="cards"></div></div></div>
 
 <div id="grand" aria-live="polite"><div class="gbar t"></div>
   <div class="gt" id="gtitle">董事長大獎</div><div class="gwho" id="gwho"></div><div class="gamt" id="gamt">NT$ 5,000</div><div class="cd" id="gcd">3</div>
