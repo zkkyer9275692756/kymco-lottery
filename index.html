@@ -37,7 +37,8 @@
   .openbox{margin:18px -6px 8px;padding:12px 8px 6px;border-radius:14px;border:2px solid #FFD400;
     background:linear-gradient(180deg,rgba(255,212,0,.18),rgba(255,212,0,.04));box-shadow:0 0 18px rgba(255,212,0,.35)}
   .openbox .obh{font-weight:900;font-size:17px;color:#FFD400;font-style:italic}
-  .openbox .obs{font-size:12.5px;color:#fff;margin:2px 0 4px}
+  .openbox .obs{font-size:12.5px;color:#fff;margin:2px 0 0}
+  .openbox .obn{font-size:12.5px;color:#FFE45C;font-weight:700;margin:2px 0 4px}
   .now span.ribbon{display:block;margin:6px auto 0;width:max-content;max-width:90%;padding:3px 14px;border-radius:999px;
     background:linear-gradient(180deg,#FFE45C,#D9A400);color:#14224A;font-weight:900;font-size:14px;text-shadow:none}
   .now span.ribbon[hidden]{display:none}
@@ -246,6 +247,8 @@
   .opt.bonus{grid-column:1/-1;border-color:#7CFFB2!important;background:#0E3A3A;position:relative}
   .opt .del{position:absolute;top:8px;right:8px;padding:4px 10px;border-radius:999px;border:1px solid #fff;background:rgba(0,0,0,.35);color:#fff;font-size:13px;font-weight:700;text-decoration:none}
   .opt .del.arm{background:#E80013;border-color:#FFD400}
+  .opt .del.redo{position:static;display:inline-block;margin-top:6px;background:#E80013;border-color:#fff}
+  .opt.done.grand,.opt.done.open{opacity:1}
   .bonusBox{margin:4px 0 12px;padding:10px;border:1px dashed #7CFFB2;background:rgba(14,58,58,.5)}
   .bonusBox h4{font-size:14px;color:#7CFFB2;margin-bottom:8px}
   .bonusBox .r input{min-width:0!important}
@@ -353,7 +356,8 @@ const ROUNDS = [
   {prize:"廠商贊助獎", sponsor:"程發 顏華俊 董事長", kind:"禮券", amounts:[1000,1000,1000]},
   {prize:"廠商贊助獎", sponsor:"大復 楊博淵 總經理", who:"龍志 楊志龍 總經理", kind:"禮券", amounts:[1000,1000,1000]},
   {prize:"廠商贊助獎", sponsor:"久鐵 魏士傑 總經理", who:"久鐵 魏士傑 副總經理", kind:"禮券", amounts:[1000,1000,1000]},
-  {prize:"工會獎", sponsor:"工會", who:"企管部 林世強 經理", kind:"現金", amounts:[1000,1000], open:true},
+  {prize:"工會獎", sponsor:"工會", who:"企管部 林世強 經理（第 1 抽）", kind:"現金", amounts:[1000], open:true},
+  {prize:"工會獎", sponsor:"工會2", who:"企管部 林世強 經理（第 2 抽）", kind:"現金", amounts:[1000], open:true},
   {prize:"董事長大獎", sponsor:GRAND, who:"柯俊斌 董事長", kind:"禮券", amounts:[5000], grand:true},
 ];
 const BONUS = "加碼獎";
@@ -372,6 +376,12 @@ function pruneBonus(drawnSponsors){
   if(typeof IS_HOST !== "undefined" && (IS_HOST || DEMO)) return;
   for(let i=ROUNDS.length-1;i>=0;i--){ const r = ROUNDS[i];
     if(r.bonus && !drawnSponsors.has(r.sponsor) && r.sponsor !== liveSponsor) ROUNDS.splice(i,1); }
+}
+// 放棄重抽：把被放棄的中獎紀錄從畫面移除
+function dropForfeit(id){
+  draws = draws.filter(d=>d.id!==id);
+  for(let i=queue.length-1;i>=0;i--) if(queue[i].id===id) queue.splice(i,1);
+  renderList(); if(IS_HOST || DEMO) renderSelect();
 }
 // 全員有機會的獎（工會獎、董事長大獎、現場加碼獎）：不算在「人人有獎」裡
 const isOpenRound = r => !!(r && (r.grand || r.bonus || r.open));
@@ -593,7 +603,8 @@ function renderPrizes(){
   const obox = document.createElement("div"); obox.className = "openbox";
   const obh = document.createElement("div"); obh.className = "obh"; obh.textContent = "⭐ 全員加碼抽";
   const obs = document.createElement("div"); obs.className = "obs"; obs.textContent = `${people.size || "所有"} 人都有機會，已中過獎的人也能再中`;
-  obox.append(obh, obs);
+  const obn = document.createElement("div"); obn.className = "obn"; obn.textContent = "※ 限抽獎當下仍在場者，不在場視同放棄，當場重抽";
+  obox.append(obh, obs, obn);
   groups.forEach(g=>{
     const n = g.rounds.reduce((a,r)=>a+r.amounts.length,0), amt = g.rounds.reduce((a,r)=>a+r.amounts.reduce((x,y)=>x+y,0),0);
     total += amt; cnt += n;
@@ -770,8 +781,9 @@ async function loadAll(animateNew){
     data.forEach(p=>people.set(p.id,p));
   }
   if(DEMO){ ready = true; renderList(); if(!animating) idle(); runQueue(); setStatus(true,"測試模式"); return; }
-  const {data, error} = await sb.from("draws").select("*").order("id");
-  if(error) throw error;
+  const res = await sb.from("draws").select("*").order("id");
+  if(res.error) throw res.error;
+  const data = (res.data || []).filter(d=>!d.forfeit);   // 放棄重抽的紀錄不顯示
   const bcount = {}; data.forEach(d=>{ if(isBonus(d.sponsor)){ (bcount[d.sponsor] ||= {n:0, amt:d.amount}).n++; } });
   Object.entries(bcount).forEach(([sp,v])=>ensureRound(sp, v.amt, v.n));
   try{ const ls = await sb.from("live_state").select("sponsor,amount,qty").eq("id",1).maybeSingle();
@@ -824,6 +836,8 @@ if(!DEMO) sb.channel("draws-live")
     if(payload.eventType==="INSERT"){
       const d = payload.new; if(!ready || seen.has(d.id)) return;
       seen.add(d.id); queue.push(d); queue.sort((a,b)=>a.id-b.id); runQueue();
+    } else if(payload.eventType==="UPDATE" && payload.new && payload.new.forfeit){
+      dropForfeit(payload.new.id);
     } else loadAll(false);
   })
   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"live_state"},payload=>{
@@ -868,7 +882,7 @@ function renderSelect(){
   box.textContent = "";
   hostOrder().forEach(i=>{ const r = ROUNDS[i];
     const b = document.createElement("button"); b.type = "button"; b.dataset.i = i;
-    b.className = "opt" + (r.grand ? " grand" : "") + (r.bonus ? " bonus" : "") + (done.has(r.sponsor) ? " done" : "");
+    b.className = "opt" + (r.grand ? " grand" : "") + (r.bonus ? " bonus" : "") + (r.open ? " open" : "") + (done.has(r.sponsor) ? " done" : "");
     const pz = document.createElement("b"); pz.className = "pz"; pz.textContent = prizeTitle(r.sponsor);
     const wh = document.createElement("span"); wh.className = "wh"; wh.textContent = whoOf(r.sponsor);
     const sm = document.createElement("small"); sm.textContent = done.has(r.sponsor) ? "✔ 已抽" : `${money(r.sponsor, r.amounts[0])} × ${r.amounts.length} 名` + (r.grand ? "・最後壓軸" : (r.bonus || r.open) ? "・全員有機會" : "");
@@ -878,12 +892,33 @@ function renderSelect(){
       del.onclick = ev => { ev.stopPropagation(); deleteBonus(r.sponsor, del); };
       b.appendChild(del);
     }
-    b.disabled = done.has(r.sponsor);
-    b.onclick = () => { selectRound(i); try{ window.scrollTo({top:0, behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); } };
+    if(isOpenRound(r) && done.has(r.sponsor)){
+      const rd = document.createElement("span"); rd.className = "del redo"; rd.setAttribute("role","button"); rd.textContent = "↻ 不在場・放棄重抽";
+      rd.onclick = ev => { ev.stopPropagation(); redrawOpen(r.sponsor, rd); };
+      b.appendChild(rd);
+    }
+    b.disabled = done.has(r.sponsor) && !isOpenRound(r);
+    b.onclick = () => { if(done.has(r.sponsor)) return; selectRound(i); try{ window.scrollTo({top:0, behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); } };
     box.appendChild(b);
   });
   if(selIdx < 0 || done.has(ROUNDS[selIdx]?.sponsor)){ const nx = nextRound(); selIdx = nx ? ROUNDS.indexOf(nx) : -1; }
   selectRound(selIdx);
+}
+let armRedo = {s:null,t:0};
+async function redrawOpen(sponsor, el){
+  const msg = t => { const m = $("msg"); if(m) m.textContent = t || ""; };
+  if(animating) return msg("請等開獎動畫結束再重抽");
+  const cur = draws.filter(d=>d.sponsor===sponsor).sort((a,b)=>b.id-a.id)[0];
+  const who = cur ? (people.get(cur.participant_id)||{}).name || cur.winner_name : "";
+  if(armRedo.s!==sponsor || Date.now()-armRedo.t>3000){ armRedo={s:sponsor,t:Date.now()}; el.textContent = "再按一次確認重抽"; el.classList.add("arm");
+    return msg(`再按一次確認：「${who}」不在場，放棄並重抽「${fullTitle(sponsor)}」（3 秒內）`); }
+  armRedo={s:null,t:0}; msg("");
+  if(DEMO){ demoRedraw(sponsor); return; }
+  const {error} = await sb.rpc("redraw_open",{p_pin:$("pin").value, p_sponsor:sponsor});
+  if(error) return msg("❌ " + error.message);
+  msg(`已放棄「${who}」，重新抽出中…`);
+  if(cur) dropForfeit(cur.id);
+  loadAll(true);
 }
 let armDel = {s:null,t:0};
 function deleteBonus(sponsor, el){
@@ -945,7 +980,7 @@ if(DEMO){
   let fid = 900000;
   const fake = r => {
     const cnt = new Map([...people.keys()].map(id=>[id,0]));
-    draws.concat(queue).filter(d=>d.sponsor!==GRAND && d.sponsor!=="工會" && !isBonus(d.sponsor)).forEach(d=>cnt.set(d.participant_id,(cnt.get(d.participant_id)||0)+1));
+    draws.concat(queue).filter(d=>!isOpenRound(roundOf(d.sponsor))).forEach(d=>cnt.set(d.participant_id,(cnt.get(d.participant_id)||0)+1));
     const picked = [];
     return r.amounts.map((amt,i)=>{
       const min = Math.min(...cnt.values());
@@ -955,6 +990,15 @@ if(DEMO){
     });
   };
   $("btnDraw").onclick = () => { if(animating) return; const r = ROUNDS[selIdx]; if(!r) return; queue.push(...fake(r)); renderSelect(); runQueue(); };
+  const gone = {};   // 測試模式：每個獎被放棄過的人
+  window.demoRedraw = sponsor => {
+    const cur = draws.filter(d=>d.sponsor===sponsor).sort((a,b)=>b.id-a.id)[0]; if(!cur) return;
+    (gone[sponsor] ||= []).push(cur.participant_id); dropForfeit(cur.id);
+    const used = new Set(gone[sponsor].concat(draws.filter(d=>d.sponsor===sponsor).map(d=>d.participant_id)));
+    const pool = [...people.keys()].filter(id=>!used.has(id)); const pick = pool[Math.floor(Math.random()*pool.length)];
+    queue.push({id:++fid, sponsor, prize_name:sponsor, participant_id:pick, winner_name:people.get(pick).name, pool_ids:pool, amount:cur.amount, seq:cur.seq});
+    renderSelect(); runQueue();
+  };
   $("demoNext").onclick = () => { if(animating) return; const r = nextRound(); if(!r) return; queue.push(...fake(r)); runQueue(); };
   $("demoGrand").onclick = () => { if(animating) return; const r = ROUNDS.find(x=>x.grand); queue.push(...fake(r)); runQueue(); };
 }
