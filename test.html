@@ -235,6 +235,13 @@
   #msg{font-size:13px;color:#FFB3B3;min-height:18px}
   #host .tip{font-size:12px;color:#C9D3E6;margin:2px 0 6px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+  .selhead{grid-column:1/-1;padding:6px 10px;border-radius:6px;background:rgba(255,255,255,.1);color:#fff;font-weight:900;font-size:15px}
+  .selhead small{font-weight:400;font-size:12px;color:#C9D3E6;margin-left:8px}
+  .selhead.gold{background:none;padding:0 2px 6px;color:#FFD400;font-style:italic;font-size:16px}
+  .selhead.gold small{font-style:normal;color:#fff}
+  .selopen{grid-column:1/-1;margin-top:10px;padding:10px;border-radius:12px;border:2px solid #FFD400;
+    background:linear-gradient(180deg,rgba(255,212,0,.16),rgba(255,212,0,.03));box-shadow:0 0 16px rgba(255,212,0,.3)}
+  .selopen .grid{margin-bottom:0}
   .opt{padding:8px 10px;text-align:left;background:#0E2050;border:1px solid #6E7A99!important;color:#fff;font-size:13px!important;font-weight:400!important;line-height:1.35;cursor:pointer}
   .opt small{display:block;color:var(--gold);font-size:12px}
   .opt .pz{display:block;font-size:12px;font-weight:700;color:#C9D3E6}
@@ -711,9 +718,9 @@ function confetti(n){
 }
 
 /* ---------- 名單 ---------- */
-// 主持人抽獎順序：廠商贊助獎 → 協力會 → 精英會 → 貳獎 → 加碼獎 → 工會獎 → 頭獎 → 董事長大獎
-const ORDER_RANK = {"廠商贊助獎":0, "協力會特別獎":1, "精英會特別獎":2, "貳獎":3, "工會獎":4.5, "頭獎":5};
-const rankOf = r => r.grand ? 6 : r.bonus ? 4 : (ORDER_RANK[r.prize] ?? 3.5);
+// 主持人抽獎順序：人人有獎（廠商贊助獎 → 協力會 → 精英會 → 貳獎 → 頭獎）→ 全員加碼抽（工會獎 → 加碼獎 → 董事長大獎）
+const ORDER_RANK = {"廠商贊助獎":0, "協力會特別獎":1, "精英會特別獎":2, "貳獎":3, "頭獎":4, "工會獎":5};
+const rankOf = r => r.grand ? 7 : r.bonus ? 6 : (ORDER_RANK[r.prize] ?? 3.5);
 const hostOrder = () => ROUNDS.map((r,i)=>i).sort((a,b)=> rankOf(ROUNDS[a]) - rankOf(ROUNDS[b]) || a - b);
 function nextRound(){ const done = new Set(draws.map(d=>d.sponsor)); const i = hostOrder().find(i=>!ROUNDS[i].bonus && !done.has(ROUNDS[i].sponsor)); return i === undefined ? undefined : ROUNDS[i]; }
 function renderList(){
@@ -878,9 +885,17 @@ function pushLive(r){
 }
 $("win").onclick = () => { if((IS_HOST || DEMO) && !animating && $("win").classList.contains("go")) $("btnDraw").click(); };
 function renderSelect(){
-  const box = $("sel"), done = new Set(draws.concat(queue).map(d=>d.sponsor));
-  box.textContent = "";
-  hostOrder().forEach(i=>{ const r = ROUNDS[i];
+  const sel = $("sel"), done = new Set(draws.concat(queue).map(d=>d.sponsor));
+  sel.textContent = "";
+  const regN = ROUNDS.filter(r=>!isOpenRound(r)).reduce((a,r)=>a+r.amounts.length,0);
+  const head = document.createElement("div"); head.className = "selhead";
+  head.append("🎁 人人有獎"); const hs = document.createElement("small"); hs.textContent = `${regN} 個獎，每人一定中一個`; head.appendChild(hs);
+  const obox = document.createElement("div"); obox.className = "selopen";
+  const oh = document.createElement("div"); oh.className = "selhead gold"; oh.append("⭐ 全員加碼抽");
+  const os = document.createElement("small"); os.textContent = "全員有機會・限在場者，不在場可放棄重抽"; oh.appendChild(os);
+  const ogrid = document.createElement("div"); ogrid.className = "grid"; obox.append(oh, ogrid);
+  sel.appendChild(head);
+  hostOrder().forEach(i=>{ const r = ROUNDS[i]; const box = isOpenRound(r) ? ogrid : sel;
     const b = document.createElement("button"); b.type = "button"; b.dataset.i = i;
     b.className = "opt" + (r.grand ? " grand" : "") + (r.bonus ? " bonus" : "") + (r.open ? " open" : "") + (done.has(r.sponsor) ? " done" : "");
     const pz = document.createElement("b"); pz.className = "pz"; pz.textContent = prizeTitle(r.sponsor);
@@ -901,6 +916,7 @@ function renderSelect(){
     b.onclick = () => { if(done.has(r.sponsor)) return; selectRound(i); try{ window.scrollTo({top:0, behavior:"smooth"}); }catch(e){ window.scrollTo(0,0); } };
     box.appendChild(b);
   });
+  if(ogrid.childNodes.length) sel.appendChild(obox);
   if(selIdx < 0 || done.has(ROUNDS[selIdx]?.sponsor)){ const nx = nextRound(); selIdx = nx ? ROUNDS.indexOf(nx) : -1; }
   selectRound(selIdx);
 }
