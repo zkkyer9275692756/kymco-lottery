@@ -169,8 +169,10 @@
   @keyframes cgWave{from{transform:rotate(var(--r)) scaleX(var(--s))}to{transform:rotate(calc(var(--r) + (var(--s) * -8deg))) scaleX(var(--s))}}
   @keyframes cgIn{from{opacity:0;transform:translateY(-30px) scale(.8)}to{opacity:1;transform:none}}
   .cg .plate{position:relative;z-index:1;padding:10px 26px 12px;transform:skewX(-10deg);
-    background:linear-gradient(180deg,#FFFFFF 0%,#E9EDF3 40%,#B9C1CE 52%,#DDE2EA 75%,#F4F6F9 100%);
-    border:2px solid #8D96A8;box-shadow:inset 0 0 0 3px #F4F6F9,inset 0 0 0 4px #E80013,0 10px 22px rgba(0,0,0,.5)}
+    background:linear-gradient(180deg,#FFFBEA 0%,#FFF1BF 22%,#F6DC8A 48%,#E9C35C 52%,#F3D57E 74%,#FFF0B8 100%);
+    border:2px solid #B88A1E;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.95),inset 0 -3px 0 rgba(150,105,10,.45),inset 0 0 0 4px rgba(255,248,220,.9),inset 0 0 0 5px #E80013,
+      0 3px 0 #C99A2E,0 6px 0 #9A6F12,0 8px 0 #6E4E08,0 14px 22px rgba(0,0,0,.55)}
   .cg .plate:before,.cg .plate:after{content:"";position:absolute;top:50%;width:70px;height:26px;margin-top:-13px;
     background:repeating-linear-gradient(180deg,#DDE2EA 0 3px,transparent 3px 7px);opacity:.85}
   .cg .plate:before{right:100%;margin-right:6px;-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000)}
