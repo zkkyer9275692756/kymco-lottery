@@ -344,6 +344,7 @@ const ROUNDS = [
   {prize:"廠商贊助獎", sponsor:"程發 顏華俊 董事長", kind:"禮券", amounts:[1000,1000,1000]},
   {prize:"廠商贊助獎", sponsor:"大復 楊博淵 總經理", who:"龍志 楊志龍 總經理", kind:"禮券", amounts:[1000,1000,1000]},
   {prize:"廠商贊助獎", sponsor:"久鐵 魏士傑 總經理", who:"久鐵 魏士傑 副總經理", kind:"禮券", amounts:[1000,1000,1000]},
+  {prize:"工會獎", sponsor:"工會", who:"企管部 林世強 經理", kind:"現金", amounts:[1000,1000], open:true},
   {prize:"董事長大獎", sponsor:GRAND, who:"柯俊斌 董事長", kind:"禮券", amounts:[5000], grand:true},
 ];
 const BONUS = "加碼獎";
@@ -680,8 +681,8 @@ function confetti(n){
 }
 
 /* ---------- 名單 ---------- */
-// 主持人抽獎順序：廠商贊助獎 → 協力會 → 精英會 → 貳獎 → 加碼獎 → 頭獎 → 董事長大獎
-const ORDER_RANK = {"廠商贊助獎":0, "協力會特別獎":1, "精英會特別獎":2, "貳獎":3, "頭獎":5};
+// 主持人抽獎順序：廠商贊助獎 → 協力會 → 精英會 → 貳獎 → 加碼獎 → 工會獎 → 頭獎 → 董事長大獎
+const ORDER_RANK = {"廠商贊助獎":0, "協力會特別獎":1, "精英會特別獎":2, "貳獎":3, "工會獎":4.5, "頭獎":5};
 const rankOf = r => r.grand ? 6 : r.bonus ? 4 : (ORDER_RANK[r.prize] ?? 3.5);
 const hostOrder = () => ROUNDS.map((r,i)=>i).sort((a,b)=> rankOf(ROUNDS[a]) - rankOf(ROUNDS[b]) || a - b);
 function nextRound(){ const done = new Set(draws.map(d=>d.sponsor)); const i = hostOrder().find(i=>!ROUNDS[i].bonus && !done.has(ROUNDS[i].sponsor)); return i === undefined ? undefined : ROUNDS[i]; }
@@ -724,7 +725,7 @@ function setNow(round, d){
   } else {
     $("nowSp").textContent = prizeTitle(round.sponsor);
     $("nowWho").textContent = `抽獎人：${whoOf(round.sponsor)}`;
-    $("nowAm").textContent = `${money(round.sponsor, round.amounts[0])} × ${round.amounts.length} 名` + (round.grand || round.bonus ? "・全員有機會" : "");
+    $("nowAm").textContent = `${money(round.sponsor, round.amounts[0])} × ${round.amounts.length} 名` + (round.grand || round.bonus || round.open ? "・全員有機會" : "");
   }
   const key = $("nowSp").textContent;
   if(key !== lastNow){ lastNow = key; const el = $("now"); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
@@ -850,7 +851,7 @@ function renderSelect(){
     b.className = "opt" + (r.grand ? " grand" : "") + (r.bonus ? " bonus" : "") + (done.has(r.sponsor) ? " done" : "");
     const pz = document.createElement("b"); pz.className = "pz"; pz.textContent = prizeTitle(r.sponsor);
     const wh = document.createElement("span"); wh.className = "wh"; wh.textContent = whoOf(r.sponsor);
-    const sm = document.createElement("small"); sm.textContent = done.has(r.sponsor) ? "✔ 已抽" : `${money(r.sponsor, r.amounts[0])} × ${r.amounts.length} 名` + (r.grand ? "・最後壓軸" : r.bonus ? "・全員有機會" : "");
+    const sm = document.createElement("small"); sm.textContent = done.has(r.sponsor) ? "✔ 已抽" : `${money(r.sponsor, r.amounts[0])} × ${r.amounts.length} 名` + (r.grand ? "・最後壓軸" : (r.bonus || r.open) ? "・全員有機會" : "");
     b.append(pz, wh, sm);
     if(r.bonus && !done.has(r.sponsor)){
       const del = document.createElement("span"); del.className = "del"; del.setAttribute("role","button"); del.textContent = "✕ 刪除";
@@ -900,7 +901,7 @@ if(IS_HOST){
   $("btnDraw").onclick = async () => {
     const r = ROUNDS[selIdx]; if(!r) return msg("請先點選要抽的抽獎人");
     $("btnDraw").disabled = true; msg("");
-    const {error} = await sb.rpc("draw_batch",{p_pin:$("pin").value, p_sponsor:r.sponsor, p_amounts:r.amounts, p_grand:!!(r.grand || r.bonus)});
+    const {error} = await sb.rpc("draw_batch",{p_pin:$("pin").value, p_sponsor:r.sponsor, p_amounts:r.amounts, p_grand:!!(r.grand || r.bonus || r.open)});
     if(error){ msg("❌ " + error.message); $("btnDraw").disabled = false; return; }
     loadAll(true);
   };
@@ -924,12 +925,12 @@ if(DEMO){
   let fid = 900000;
   const fake = r => {
     const cnt = new Map([...people.keys()].map(id=>[id,0]));
-    draws.concat(queue).filter(d=>d.sponsor!==GRAND && !isBonus(d.sponsor)).forEach(d=>cnt.set(d.participant_id,(cnt.get(d.participant_id)||0)+1));
+    draws.concat(queue).filter(d=>d.sponsor!==GRAND && d.sponsor!=="工會" && !isBonus(d.sponsor)).forEach(d=>cnt.set(d.participant_id,(cnt.get(d.participant_id)||0)+1));
     const picked = [];
     return r.amounts.map((amt,i)=>{
       const min = Math.min(...cnt.values());
-      const pool = (r.grand || r.bonus) ? [...people.keys()].filter(id=>!picked.includes(id)) : [...cnt.entries()].filter(([,c])=>c===min).map(([id])=>id);
-      const pick = pool[Math.floor(Math.random()*pool.length)]; picked.push(pick); if(!r.bonus && !r.grand) cnt.set(pick,(cnt.get(pick)||0)+1);
+      const pool = (r.grand || r.bonus || r.open) ? [...people.keys()].filter(id=>!picked.includes(id)) : [...cnt.entries()].filter(([,c])=>c===min).map(([id])=>id);
+      const pick = pool[Math.floor(Math.random()*pool.length)]; picked.push(pick); if(!r.bonus && !r.grand && !r.open) cnt.set(pick,(cnt.get(pick)||0)+1);
       return {id:++fid, sponsor:r.sponsor, prize_name:r.sponsor, participant_id:pick, winner_name:people.get(pick).name, pool_ids:pool, amount:amt, seq:i+1};
     });
   };
